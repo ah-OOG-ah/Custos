@@ -1,0 +1,4 @@
+This folder is for storing a configured server setup.
+Various scripts in the repo deploy and start a server in this directory for testing purposes.
+If you wish, this could be hosted on your computer.
+However, I would recommend mounting a remote folder at stage/target.
