@@ -1,3 +1,0 @@
-extends: JavaModule
-mainClass: klaxon.klaxon.custos.Main
-jvmVersion: 25

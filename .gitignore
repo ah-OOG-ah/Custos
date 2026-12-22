@@ -6,6 +6,7 @@ build/
 .kotlin
 out
 .bsp
+stage/target
 
 ### IntelliJ IDEA ###
 .idea/

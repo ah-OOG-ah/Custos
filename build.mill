@@ -1,0 +1,10 @@
+package build
+import mill.T
+import mill.javalib.{Dep, JavaModule}
+
+object `package` extends JavaModule {
+  def mvnDeps: T[Seq[Dep]] = Seq()
+  def mainClass: T[Option[String]] = Some("klaxon.klaxon.custos.Main")
+  def jvmVersion = "25"
+}
+
