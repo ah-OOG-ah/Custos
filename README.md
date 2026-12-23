@@ -11,13 +11,21 @@ If it lacks a directory, one is made.
 ```
 .
 ├── custos.properties
-└── Novus Ordo
+└── scientia
     ├── forge.jar
     ├── mods
     └── you get the idea
+```
+```properties
+serverName=O.H.I.O. Restricted Access Zone
+serverLocation=scientia
 ```
 
 2. Verify server files.
 
 Custos stores all relevant files in `.custos/`.
 - Download a base archive. This archive is in `.minecraft` form; others may be added later.
+```properties
+basePackage=https://github.com/GTNewHorizons/GTNH-Daily-Builds/releases/download/daily-2026-12-23%2B914/GTNH-daily-2026-12-23+914-server-java17-26.zip
+basePackage.format=.minecraft
+```
