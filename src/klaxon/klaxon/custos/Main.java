@@ -1,6 +1,8 @@
 package klaxon.klaxon.custos;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -19,6 +21,15 @@ public class Main {
             }
         }
 
+        checkMainPackage(config);
+    }
 
+    private static void checkMainPackage(Config config) {
+        final var mainURL = config.basePackage;
+        final var truncHash = config.baseHash.substring(0, 16);
+        final var name = truncHash + "-" + Path.of(mainURL.getPath()).getFileName();
+        final var mainPath = Path.of(".custos", name);
+
+        // Check if the file exists and the hash validates
     }
 }

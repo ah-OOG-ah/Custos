@@ -28,4 +28,6 @@ Custos stores all relevant files in `.custos/`.
 ```properties
 basePackage=https://github.com/GTNewHorizons/GTNH-Daily-Builds/releases/download/daily-2026-12-23%2B914/GTNH-daily-2026-12-23+914-server-java17-26.zip
 basePackage.format=.minecraft
+basePackage.hash=sha256:a3e65c190fdad540b21f2955b648f0a3a7ab771675f8b8de57a7f472fc216b53
 ```
+- Verify the hash. Duh. We don't trust the server!
