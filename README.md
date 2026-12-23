@@ -5,6 +5,7 @@ Custos is a manager for Minecraft modpacks, with patches. Because sometimes you 
 
 ## Lifecycle
 1. Configure.
+
 Custos reads in the name of the server.
 If it lacks a directory, one is made.
 ```
@@ -15,3 +16,8 @@ If it lacks a directory, one is made.
     ├── mods
     └── you get the idea
 ```
+
+2. Verify server files.
+
+Custos stores all relevant files in `.custos/`.
+- Download a base archive. This archive is in `.minecraft` form; others may be added later.
