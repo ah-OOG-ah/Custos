@@ -31,3 +31,17 @@ basePackage.format=.minecraft
 basePackage.hash=sha256:a3e65c190fdad540b21f2955b648f0a3a7ab771675f8b8de57a7f472fc216b53
 ```
 - Verify the hash. Duh. We don't trust the server!
+
+3. Install server files.
+
+Custos applies all installations mostly declaratively - the same config should generally produce the same output.
+However, some files are reuired for server state, such as whitelists.
+Custos maintains these in two ways:
+- Declarative copies. 
+  For example, you may be able to specify "Notch is whitelisted" declaratively. 
+  This is more difficult, and reuires custom support for each type of file specified in this manner.
+- Stateful exceptions.
+  This is much easier to implement - simply `.custosignore` files you wish to be preserved.
+  Note that this does NOT prevent other components from being written over them!
+  Custos treats these files as least priority - since they're not actually specified, they're simply left in place to be overwritten or mangled by any other process.
+  YMMV, but it *should* work for basic things like rendered Dynmap sections, backups, or the world folder.
