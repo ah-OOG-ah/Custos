@@ -3,9 +3,8 @@
 
 Custos is a manager for Minecraft modpacks, with patches. Because sometimes you want to play GregTech, but not like that.
 
-## Lifecycle
-1. Configure.
-
+# Lifecycle
+## 1. Configure.
 Custos reads in the name of the server.
 If it lacks a directory, one is made.
 ```
@@ -21,8 +20,7 @@ serverName=O.H.I.O. Restricted Access Zone
 serverLocation=scientia
 ```
 
-2. Verify server files.
-
+### 2. Verify server files.
 Custos stores all relevant files in `.custos/`.
 - Download a base archive. This archive is in `.minecraft` form; others may be added later.
 ```properties
@@ -32,8 +30,7 @@ basePackage.hash=sha256:a3e65c190fdad540b21f2955b648f0a3a7ab771675f8b8de57a7f472
 ```
 - Verify the hash. Duh. We don't trust the server!
 
-3. Install server files.
-
+### 3. Install server files.
 Custos applies all installations mostly declaratively - the same config should generally produce the same output.
 However, some files are reuired for server state, such as whitelists.
 Custos maintains these in two ways:
