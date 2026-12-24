@@ -1,16 +1,10 @@
 package klaxon.klaxon.custos;
 
-import static java.nio.file.Files.newOutputStream;
-
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.net.URI;
-import java.net.URL;
 import java.nio.channels.Channels;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.util.HexFormat;
 
 public class Main {
     static void main() {
@@ -40,6 +34,7 @@ public class Main {
             IO.println("Downloading main package");
             try {
                 var dl = Channels.newChannel(mainURL.openStream());
+                Files.createDirectories(Path.of(".custos"));
                 try (var os = new FileOutputStream(mainPath.toFile())) {
                     os.getChannel().transferFrom(dl, 0, Long.MAX_VALUE);
                 }
