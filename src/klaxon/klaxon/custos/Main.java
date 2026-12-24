@@ -10,6 +10,7 @@ import java.nio.channels.Channels;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.HexFormat;
 
 public class Main {
     static void main() {
@@ -36,6 +37,7 @@ public class Main {
 
         // Check if the file exists and the hash validates
         if (!mainPath.toFile().isFile()) {
+            IO.println("Downloading main package");
             try {
                 var dl = Channels.newChannel(mainURL.openStream());
                 try (var os = new FileOutputStream(mainPath.toFile())) {
@@ -44,8 +46,14 @@ public class Main {
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
+            IO.println("Download complete.");
         }
 
         // Check if the hash matches
+        if (!config.baseHash.fileMatches(mainPath)) {
+            throw new RuntimeException("main package mismatch!");
+        } else {
+            IO.println("Main package hash match");
+        }
     }
 }

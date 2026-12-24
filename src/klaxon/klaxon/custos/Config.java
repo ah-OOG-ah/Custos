@@ -14,6 +14,11 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.Objects;
 import java.util.Properties;
 
 public class Config {
@@ -48,6 +53,27 @@ public class Config {
 
         public String truncated() {
             return "sha256:" + value.substring(0, 8);
+        }
+
+        public boolean fileMatches(Path path) {
+            MessageDigest digest;
+            try {
+                digest = MessageDigest.getInstance("sha256");
+            } catch (NoSuchAlgorithmException e) {
+                // should be unreachable
+                throw new RuntimeException(e);
+            }
+
+            try (var is = Files.newInputStream(path)) {
+                var dis = new DigestInputStream(is, digest);
+                dis.readAllBytes();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+
+            return Objects.equals(
+                    HexFormat.of().formatHex(digest.digest()),
+                    value);
         }
     }
 
