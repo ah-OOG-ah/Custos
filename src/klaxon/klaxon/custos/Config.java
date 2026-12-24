@@ -9,7 +9,9 @@ import static klaxon.klaxon.custos.Config.Keys.SERVER_LOCATION;
 import static klaxon.klaxon.custos.Config.Keys.SERVER_NAME;
 
 import java.io.IOException;
+import java.net.MalformedURLException;
 import java.net.URI;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
@@ -36,19 +38,36 @@ public class Config {
         }
     }
 
+    public static class Hash {
+        private final String value;
+
+        public Hash(String hash) {
+            if (!hash.startsWith("sha256:")) throw new IllegalArgumentException();
+            value = hash.split(":")[1];
+        }
+
+        public String truncated() {
+            return "sha256:" + value.substring(0, 8);
+        }
+    }
+
     final String serverName;
     final String serverLocation;
-    final URI basePackage;
+    final URL basePackage;
     final String baseFormat;
-    final String baseHash;
+    final Hash baseHash;
 
     public Config(Properties props) {
         this.serverName = props.getProperty(SERVER_NAME.value);
         this.serverLocation = props.getProperty(SERVER_LOCATION.value);
 
-        this.basePackage = URI.create(requireNonNull(props.getProperty(Keys.BASE_PACKAGE.value)));
+        try {
+            this.basePackage = URI.create(requireNonNull(props.getProperty(Keys.BASE_PACKAGE.value))).toURL();
+        } catch (MalformedURLException e) {
+            throw new IllegalArgumentException(e);
+        }
         this.baseFormat = requireNonNull(props.getProperty(BASE_FORMAT.value));
-        this.baseHash = requireNonNull(props.getProperty(BASE_HASH.value));
+        this.baseHash = new Hash(requireNonNull(props.getProperty(BASE_HASH.value)));
     }
 
     static Config load(Path location) {

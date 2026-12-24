@@ -1,10 +1,15 @@
 package klaxon.klaxon.custos;
 
+import static java.nio.file.Files.newOutputStream;
+
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
+import java.nio.channels.Channels;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 
 public class Main {
     static void main() {
@@ -26,10 +31,21 @@ public class Main {
 
     private static void checkMainPackage(Config config) {
         final var mainURL = config.basePackage;
-        final var truncHash = config.baseHash.substring(0, 16);
-        final var name = truncHash + "-" + Path.of(mainURL.getPath()).getFileName();
+        final var name = config.baseHash.truncated() + "-" + Path.of(mainURL.getPath()).getFileName();
         final var mainPath = Path.of(".custos", name);
 
         // Check if the file exists and the hash validates
+        if (!mainPath.toFile().isFile()) {
+            try {
+                var dl = Channels.newChannel(mainURL.openStream());
+                try (var os = new FileOutputStream(mainPath.toFile())) {
+                    os.getChannel().transferFrom(dl, 0, Long.MAX_VALUE);
+                }
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+        // Check if the hash matches
     }
 }
