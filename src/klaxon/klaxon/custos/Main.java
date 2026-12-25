@@ -22,6 +22,10 @@ public class Main {
         }
 
         checkMainPackage(config);
+
+        // Main package is valid, move to installation.
+        // Delete anything that's not in the whitelist.
+        final var ignore = new Ignore(Path.of(".custosignore"));
     }
 
     private static void checkMainPackage(Config config) {

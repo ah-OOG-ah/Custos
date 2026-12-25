@@ -1,7 +1,8 @@
 # Custos
 > Tulit ergo Dominus Deus hominem et posuit eum in paradiso voluptatis ut operaretur et custodiret illum
 
-Custos is a manager for Minecraft modpacks, with patches. Because sometimes you want to play GregTech, but not like that.
+Custos is a manager for Minecraft modpacks, with patches. 
+Because sometimes you want to play GregTech, but not like that.
 
 # Lifecycle
 ## 1. Configure.
@@ -42,3 +43,10 @@ Custos maintains these in two ways:
   Note that this does NOT prevent other components from being written over them!
   Custos treats these files as least priority - since they're not actually specified, they're simply left in place to be overwritten or mangled by any other process.
   YMMV, but it *should* work for basic things like rendered Dynmap sections, backups, or the world folder.
+
+# On `.custosignore`
+It's not necessarily as comprehensive as the famous `.gitignore`.
+Supported rules:
+- Blank lines ignored
+- \# starts comments. Escape the first one with a backslash if you actually want \# in the file name.
+- Trailing spaces are ignored unless escaped.
