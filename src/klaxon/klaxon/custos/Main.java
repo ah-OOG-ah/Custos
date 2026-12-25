@@ -3,8 +3,12 @@ package klaxon.klaxon.custos;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.channels.Channels;
+import java.nio.file.DirectoryNotEmptyException;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 
 public class Main {
     static void main() {
@@ -26,6 +30,50 @@ public class Main {
         // Main package is valid, move to installation.
         // Delete anything that's not in the whitelist.
         final var ignore = new Ignore(Path.of(".custosignore"));
+        try {
+            Files.walkFileTree(serverPath, new SimpleFileVisitor<>() {
+                @Override
+                public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+                    final var relPath = serverPath.relativize(dir);
+                    IO.println("pre visit " + dir + " at " + relPath);
+                    if (ignore.ignored(relPath)) return FileVisitResult.SKIP_SUBTREE;
+
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                    final var relPath = serverPath.relativize(file);
+                    IO.println("visit " + file + " at " + relPath);
+                    if (ignore.ignored(relPath)) return FileVisitResult.CONTINUE;
+
+                    // The file is *not* ignored, delete it
+                    Files.delete(file);
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
+                    // never deleted
+                    if (serverPath.equals(dir)) return FileVisitResult.CONTINUE;
+
+                    final var relPath = serverPath.relativize(dir);
+                    IO.println("post visit " + dir + " at " + relPath);
+                    if (ignore.ignored(relPath)) return FileVisitResult.CONTINUE;
+
+                    // If not ignored, and if empty, delete it
+                    try {
+                        Files.delete(dir);
+                        // Yes, swallowing exceptions is ugly. However, I don't know of a better way to avoid TOCTOU.
+                    } catch (DirectoryNotEmptyException ignored) {}
+
+                    return super.postVisitDirectory(dir, exc);
+                }
+            });
+        } catch (IOException e) {
+            IO.println("[FATAL] Failed to clean old files!");
+            throw new RuntimeException(e);
+        }
     }
 
     private static void checkMainPackage(Config config) {

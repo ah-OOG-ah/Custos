@@ -1,8 +1,5 @@
 package klaxon.klaxon.custos;
 
-import static java.util.stream.Collectors.toUnmodifiableList;
-
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -14,13 +11,16 @@ public class Ignore {
     private final List<Pattern> patterns;
 
     public sealed interface Pattern {
+        boolean matches(Path file);
+
         static Pattern parseLine(String line) {
             if (line.isBlank()) return null;
             if (line.startsWith("#")) return null;
 
             line = stripTrailing(line);
+            if (line.startsWith("\\#")) line = line.substring(1);
 
-            return new Simple(line);
+            return new Simple(Path.of(line));
         }
 
         java.util.regex.Pattern SPACE_REMOVER = java.util.regex.Pattern.compile("(?<!\\\\) *$");
@@ -30,7 +30,9 @@ public class Ignore {
         }
     }
 
-    private record Simple(String file) implements Pattern {}
+    private record Simple(Path file) implements Pattern {
+        public boolean matches(Path file) { return this.file.equals(file); }
+    }
 
     Ignore(List<Pattern> patterns) {
         this.patterns = patterns;
@@ -51,5 +53,13 @@ public class Ignore {
                 .map(Pattern::parseLine)
                 .filter(Objects::nonNull)
                 .toList());
+    }
+
+    /// @return true if this file is matched by the ignore file.
+    public boolean ignored(Path path) {
+        for (var pattern : patterns) {
+            if (pattern.matches(path)) return true;
+        }
+        return false;
     }
 }
