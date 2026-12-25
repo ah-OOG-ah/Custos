@@ -26,9 +26,10 @@ public class Main {
         }
 
         checkMainPackage(config);
+        deleteUnignoredFiles(serverPath);
+    }
 
-        // Main package is valid, move to installation.
-        // Delete anything that's not in the whitelist.
+    private static void deleteUnignoredFiles(Path serverPath) {
         final var ignore = new Ignore(Path.of(".custosignore"));
         try {
             Files.walkFileTree(serverPath, new SimpleFileVisitor<>() {
