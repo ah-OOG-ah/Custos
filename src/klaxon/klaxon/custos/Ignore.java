@@ -2,8 +2,10 @@ package klaxon.klaxon.custos;
 
 import static java.util.stream.Collectors.toUnmodifiableList;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
@@ -38,7 +40,10 @@ public class Ignore {
         List<String> text;
         try {
             text = Files.readAllLines(file);
+        } catch (NoSuchFileException e) {
+            text = List.of();
         } catch (IOException e) {
+            IO.println("[WARN] failed to read .custosignore!");
             throw new RuntimeException(e);
         }
 
