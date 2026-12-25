@@ -27,6 +27,8 @@ public class Main {
 
         checkMainPackage(config);
         deleteUnignoredFiles(serverPath);
+
+        // Install files from the main package, overwriting main files as appropriate
     }
 
     private static void deleteUnignoredFiles(Path serverPath) {
@@ -36,7 +38,6 @@ public class Main {
                 @Override
                 public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
                     final var relPath = serverPath.relativize(dir);
-                    IO.println("pre visit " + dir + " at " + relPath);
                     if (ignore.ignored(relPath)) return FileVisitResult.SKIP_SUBTREE;
 
                     return FileVisitResult.CONTINUE;
@@ -45,7 +46,6 @@ public class Main {
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
                     final var relPath = serverPath.relativize(file);
-                    IO.println("visit " + file + " at " + relPath);
                     if (ignore.ignored(relPath)) return FileVisitResult.CONTINUE;
 
                     // The file is *not* ignored, delete it
@@ -59,7 +59,6 @@ public class Main {
                     if (serverPath.equals(dir)) return FileVisitResult.CONTINUE;
 
                     final var relPath = serverPath.relativize(dir);
-                    IO.println("post visit " + dir + " at " + relPath);
                     if (ignore.ignored(relPath)) return FileVisitResult.CONTINUE;
 
                     // If not ignored, and if empty, delete it
