@@ -8,9 +8,7 @@ import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
-import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
 
 public class Main {
@@ -28,13 +26,16 @@ public class Main {
             }
         }
 
-        final var mainPath = checkMainPackage(config);
+        final var basePath = checkBasePackage(config);
         deleteUnignoredFiles(serverPath);
+        installBasePackage(basePath, serverPath);
+    }
 
-        // Install files from the main package, overwriting ignored files if present
+    /// Install files from the base package, overwriting ignored files if present
+    private static void installBasePackage(Path mainPath, Path serverPath) {
         IO.println("Installing base package...");
-        try (final var mainPackage = new ZipFile(mainPath.toFile())) {
-            final var entries = mainPackage.entries().asIterator();
+        try (final var basePackage = new ZipFile(mainPath.toFile())) {
+            final var entries = basePackage.entries().asIterator();
             while (entries.hasNext()) {
                 final var entry = entries.next();
                 final var entryPath = serverPath.resolve(entry.getName());
@@ -43,7 +44,7 @@ public class Main {
                     Files.createDirectories(entryPath.getParent());
                     Files.write(
                             entryPath,
-                            mainPackage.getInputStream(entry).readAllBytes());
+                            basePackage.getInputStream(entry).readAllBytes());
                 }
             }
         } catch (IOException e) {
@@ -98,20 +99,20 @@ public class Main {
         }
     }
 
-    /// Checks if the main package exists and matches the checksum. If not, downloads it.
+    /// Checks if the base package exists and matches the checksum. If not, downloads it.
     /// @return Path to the main package.
-    private static Path checkMainPackage(Config config) {
-        final var mainURL = config.basePackage;
-        final var name = config.baseHash.truncated() + "-" + Path.of(mainURL.getPath()).getFileName();
-        final var mainPath = Path.of(".custos", name);
+    private static Path checkBasePackage(Config config) {
+        final var baseURL = config.basePackage;
+        final var name = config.baseHash.truncated() + "-" + Path.of(baseURL.getPath()).getFileName();
+        final var basePath = Path.of(".custos", name);
 
         // Check if the file exists and the hash validates
-        if (!mainPath.toFile().isFile()) {
-            IO.println("Downloading main package");
+        if (!basePath.toFile().isFile()) {
+            IO.println("Downloading base package");
             try {
-                var dl = Channels.newChannel(mainURL.openStream());
+                var dl = Channels.newChannel(baseURL.openStream());
                 Files.createDirectories(Path.of(".custos"));
-                try (var os = new FileOutputStream(mainPath.toFile())) {
+                try (var os = new FileOutputStream(basePath.toFile())) {
                     os.getChannel().transferFrom(dl, 0, Long.MAX_VALUE);
                 }
             } catch (IOException e) {
@@ -121,12 +122,12 @@ public class Main {
         }
 
         // Check if the hash matches
-        if (!config.baseHash.fileMatches(mainPath)) {
-            throw new RuntimeException("main package mismatch!");
+        if (!config.baseHash.fileMatches(basePath)) {
+            throw new RuntimeException("base package mismatch!");
         } else {
-            IO.println("Main package hash match");
+            IO.println("Base package hash match");
         }
 
-        return mainPath;
+        return basePath;
     }
 }
