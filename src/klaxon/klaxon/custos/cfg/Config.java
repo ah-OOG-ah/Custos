@@ -142,7 +142,10 @@ public class Config {
                 props.put(o, rawProps.get(o));
                 return;
             }
+
             if (!(o instanceof String key)) return;
+            // Sanity check: reject overlay keys not in overlays.*
+            if (!key.startsWith("overlays.")) throw new IllegalArgumentException("bad overlay key " + key);
             // It's only a package URL if it's overlays.XXXXX, with no further periods.
             if (key.lastIndexOf(".") != 8) return;
 

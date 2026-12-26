@@ -52,7 +52,7 @@ Each overlay is specified with a key like
 ```properties
 overlays.000-omni=omni-nh-1.0.0.zip
 overlays.000-omni.format=.minecraft
-overlays.000-omni.hash=<I haven't made this yet>
+overlays.000-omni.hash=sha256:532ff10b82e79acc7d92d9c55aaa7c344706283eaf69ce5e90e836f2e1a2d1b7
 ```
 Note that the leading three numbers are optional - overlays are ordered alphabetically, so an easy way to order them is by just prefixing them with numbers.
 
