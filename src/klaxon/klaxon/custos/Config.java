@@ -2,6 +2,7 @@ package klaxon.klaxon.custos;
 
 
 import static java.nio.file.StandardOpenOption.READ;
+import static java.util.Comparator.naturalOrder;
 import static java.util.Objects.requireNonNull;
 import static klaxon.klaxon.custos.Config.Keys.ALL_KEYS;
 import static klaxon.klaxon.custos.Config.Keys.BASE_FORMAT;
@@ -87,11 +88,16 @@ public class Config {
         }
     }
 
-    public record Overlay(URL location, String format, Hash hash) {
+    public record Overlay(String name, URL location, String format, Hash hash) implements Comparable<Overlay> {
         public Overlay {
             Objects.requireNonNull(location);
             Objects.requireNonNull(format);
             Objects.requireNonNull(hash);
+        }
+
+        @Override
+        public int compareTo(Overlay o) {
+            return name.compareTo(o.name);
         }
     }
 
@@ -109,6 +115,7 @@ public class Config {
         this.basePackage = parseURL(props.getProperty(Keys.BASE_PACKAGE.value));
         this.baseFormat = requireNonNull(props.getProperty(BASE_FORMAT.value));
         this.baseHash = new Hash(requireNonNull(props.getProperty(BASE_HASH.value)));
+        overlays.sort(naturalOrder());
         this.overlays = overlays;
     }
 
@@ -152,6 +159,7 @@ public class Config {
             if (key.lastIndexOf(".") != 8) return;
 
             overlays.add(new Overlay(
+                key.substring(9),
                 parseURL(rawProps.getProperty(key)),
                 rawProps.getProperty(key + ".format"),
                 new Hash(rawProps.getProperty(key + ".hash"))
