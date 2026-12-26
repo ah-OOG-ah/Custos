@@ -87,13 +87,24 @@ public class Config {
         this.serverName = props.getProperty(SERVER_NAME.value);
         this.serverLocation = props.getProperty(SERVER_LOCATION.value);
 
-        try {
-            this.basePackage = URI.create(requireNonNull(props.getProperty(Keys.BASE_PACKAGE.value))).toURL();
-        } catch (MalformedURLException e) {
-            throw new IllegalArgumentException(e);
-        }
+        this.basePackage = parseURL(props.getProperty(Keys.BASE_PACKAGE.value));
         this.baseFormat = requireNonNull(props.getProperty(BASE_FORMAT.value));
         this.baseHash = new Hash(requireNonNull(props.getProperty(BASE_HASH.value)));
+    }
+
+    private static URL parseURL(String str) {
+        Objects.requireNonNull(str);
+        final var uri = URI.create(str);
+        try {
+            if (uri.isAbsolute()) {
+                return uri.toURL();
+            }
+
+            // Resolve relative paths against the current working directory.
+            return Path.of(".").toUri().resolve(uri).toURL();
+        } catch (MalformedURLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     static Config load(Path location) {
