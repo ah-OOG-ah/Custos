@@ -1,6 +1,7 @@
 package klaxon.klaxon.custos;
 
 import java.io.BufferedInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -131,7 +132,9 @@ public class Main {
                         .toList();
                 for (var line : lines) {
                     final var removePath = targetDirectory.resolve(line);
-                    FileUtils.deleteQuietly(removePath.toFile());
+                    try {
+                        FileUtils.forceDelete(removePath.toFile());
+                    } catch (FileNotFoundException ignored) {}
                 }
                 removed = Set.copyOf(lines);
             } else {
