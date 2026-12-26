@@ -42,51 +42,6 @@ public class Main {
         }
     }
 
-    private static Path dlAndCheckPackage(Package package_) {
-        final var source = package_.location();
-        final var filename = package_.hash().truncated() + "-" + Path.of(source.getPath()).getFileName();
-        final var path = Path.of(".custos", filename);
-
-        // Check if the file exists and the hash validates
-        if (!path.toFile().isFile()) {
-            IO.println("Downloading package " + package_.name());
-            try {
-                var dl = Channels.newChannel(source.openStream());
-                Files.createDirectories(Path.of(".custos"));
-                try (var os = new FileOutputStream(path.toFile())) {
-                    os.getChannel().transferFrom(dl, 0, Long.MAX_VALUE);
-                }
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-            IO.println("Download complete.");
-        }
-
-        // Check if the hash matches
-        if (!package_.hash().fileMatches(path)) throw new RuntimeException("Hash mismatch!");
-
-        return path;
-    }
-
-    private static void installPackage(Path path, Path targetDirectory) {
-        try (final var basePackage = new ZipFile(path.toFile())) {
-            final var entries = basePackage.entries().asIterator();
-            while (entries.hasNext()) {
-                final var entry = entries.next();
-                final var entryPath = targetDirectory.resolve(entry.getName());
-                if (entry.isDirectory()) Files.createDirectories(entryPath);
-                else {
-                    Files.createDirectories(entryPath.getParent());
-                    Files.write(
-                            entryPath,
-                            basePackage.getInputStream(entry).readAllBytes());
-                }
-            }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
     private static void deleteUnignoredFiles(Path serverPath) {
         IO.println("Clearing old files...");
 
@@ -130,6 +85,51 @@ public class Main {
             });
         } catch (IOException e) {
             IO.println("[FATAL] Failed to clean old files!");
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static Path dlAndCheckPackage(Package package_) {
+        final var source = package_.location();
+        final var filename = package_.hash().truncated() + "-" + Path.of(source.getPath()).getFileName();
+        final var path = Path.of(".custos", filename);
+
+        // Check if the file exists and the hash validates
+        if (!path.toFile().isFile()) {
+            IO.println("Downloading package " + package_.name());
+            try {
+                var dl = Channels.newChannel(source.openStream());
+                Files.createDirectories(Path.of(".custos"));
+                try (var os = new FileOutputStream(path.toFile())) {
+                    os.getChannel().transferFrom(dl, 0, Long.MAX_VALUE);
+                }
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            IO.println("Download complete.");
+        }
+
+        // Check if the hash matches
+        if (!package_.hash().fileMatches(path)) throw new RuntimeException("Hash mismatch!");
+
+        return path;
+    }
+
+    private static void installPackage(Path path, Path targetDirectory) {
+        try (final var basePackage = new ZipFile(path.toFile())) {
+            final var entries = basePackage.entries().asIterator();
+            while (entries.hasNext()) {
+                final var entry = entries.next();
+                final var entryPath = targetDirectory.resolve(entry.getName());
+                if (entry.isDirectory()) Files.createDirectories(entryPath);
+                else {
+                    Files.createDirectories(entryPath.getParent());
+                    Files.write(
+                            entryPath,
+                            basePackage.getInputStream(entry).readAllBytes());
+                }
+            }
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
