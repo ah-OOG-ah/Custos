@@ -3,6 +3,7 @@ package klaxon.klaxon.custos;
 
 import static java.nio.file.StandardOpenOption.READ;
 import static java.util.Objects.requireNonNull;
+import static klaxon.klaxon.custos.Config.Keys.ALL_KEYS;
 import static klaxon.klaxon.custos.Config.Keys.BASE_FORMAT;
 import static klaxon.klaxon.custos.Config.Keys.BASE_HASH;
 import static klaxon.klaxon.custos.Config.Keys.SERVER_LOCATION;
@@ -17,9 +18,14 @@ import java.nio.file.Path;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class Config {
     private static final Properties DEFAULTS = new Properties();
@@ -35,6 +41,10 @@ public class Config {
         BASE_PACKAGE("basePackage"),
         BASE_FORMAT("basePackage.format"),
         BASE_HASH("basePackage.hash");
+
+        final static Set<String> ALL_KEYS = Arrays.stream(Keys.values())
+                .map(k -> k.value)
+                .collect(Collectors.toSet());
 
         final String value;
 
@@ -77,19 +87,29 @@ public class Config {
         }
     }
 
+    public record Overlay(URL location, String format, Hash hash) {
+        public Overlay {
+            Objects.requireNonNull(location);
+            Objects.requireNonNull(format);
+            Objects.requireNonNull(hash);
+        }
+    }
+
     final String serverName;
     final String serverLocation;
     final URL basePackage;
     final String baseFormat;
     final Hash baseHash;
+    final List<Overlay> overlays;
 
-    public Config(Properties props) {
+    private Config(Properties props, List<Overlay> overlays) {
         this.serverName = props.getProperty(SERVER_NAME.value);
         this.serverLocation = props.getProperty(SERVER_LOCATION.value);
 
         this.basePackage = parseURL(props.getProperty(Keys.BASE_PACKAGE.value));
         this.baseFormat = requireNonNull(props.getProperty(BASE_FORMAT.value));
         this.baseHash = new Hash(requireNonNull(props.getProperty(BASE_HASH.value)));
+        this.overlays = overlays;
     }
 
     private static URL parseURL(String str) {
@@ -108,9 +128,9 @@ public class Config {
     }
 
     static Config load(Path location) {
-        final var props = new Properties(DEFAULTS);
+        final var rawProps = new Properties(DEFAULTS);
         try {
-            props.load(Files.newInputStream(location, READ));
+            rawProps.load(Files.newInputStream(location, READ));
         } catch (IOException e) {
             IO.println("[WARN] Failed to load config from " + location);
             IO.println("[WARN] Falling back to defaults. Exception printed below:");
@@ -118,6 +138,26 @@ public class Config {
             e.printStackTrace();
         }
 
-        return new Config(props);
+        final var props = new Properties();
+        final var overlays = new ArrayList<Overlay>();
+        rawProps.keySet().forEach(o -> {
+            // we don't have to cast this to a string, the set check already does that
+            //noinspection SuspiciousMethodCalls
+            if (ALL_KEYS.contains(o)) {
+                props.put(o, rawProps.get(o));
+                return;
+            }
+            if (!(o instanceof String key)) return;
+            // It's only a package URL if it's overlays.XXXXX, with no further periods.
+            if (key.lastIndexOf(".") != 8) return;
+
+            overlays.add(new Overlay(
+                parseURL(rawProps.getProperty(key)),
+                rawProps.getProperty(key + ".format"),
+                new Hash(rawProps.getProperty(key + ".hash"))
+            ));
+        });
+
+        return new Config(props, overlays);
     }
 }
