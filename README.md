@@ -45,9 +45,27 @@ Custos maintains these in two ways:
   YMMV, but it *should* work for basic things like rendered Dynmap sections, backups, or the world folder.
   Also note that Custos will not silently replace an ignored directory with a file, or vice-versa.
 
+### 4. Install overlays.
+Finally, the *intended* point of Custos.
+Custos can apply an overlay to the base package. 
+Overlays are normal archives.
+They get unpacked into the directory erasing older files.
+They can also *remove* files, by including a .custosremove file.
+
+However, sometimes you want more complex mutations.
+If a file ends in `.custos`, it is interpreted as a mutation of the equivalent base file - i.e. `foo.cfg.custos` is a mutation of `foo.custos`.
+If the base file does not exist, it is an error.
+`.custos` files have a custom format, typically similar to the format of the patched file.
+Each patched format needs code support; it is not automatic.
+
 # On `.custosignore`
 It's not necessarily as comprehensive as the famous `.gitignore`.
 Supported rules:
 - Blank lines ignored
 - \# starts comments. Escape the first one with a backslash if you actually want \# in the file name.
 - Trailing spaces are ignored unless escaped.
+Note that it does *not* support any-level matching yet. 
+That is, `foo` will not match anything but `server root/foo`.
+
+# On `.custosremove`
+For simplicity's sake, this is merely a list of files and directories to delete, one per line.
