@@ -4,6 +4,9 @@
 Custos is a manager for Minecraft modpacks, with patches. 
 Because sometimes you want to play GregTech, but not like that.
 
+### License
+GPL but I can't be bothered to stick the actual notice in here rn
+
 # Lifecycle
 ## 1. Configure.
 Custos reads in the name of the server.
