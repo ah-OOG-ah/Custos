@@ -58,9 +58,9 @@ Note that the leading three numbers are optional - overlays are ordered alphabet
 
 Overlays are normal archives.
 They get unpacked into the directory erasing older files.
-They can also *remove* files, by including a .custosremove file.
+They can also *remove* files, by including a .custosremove file (TODO).
 
-However, sometimes you want more complex mutations.
+However, sometimes you want more complex mutations (TODO).
 If a file ends in `.custos`, it is interpreted as a mutation of the equivalent base file - i.e. `foo.cfg.custos` is a mutation of `foo.custos`.
 If the base file does not exist, it is an error.
 `.custos` files have a custom format, typically similar to the format of the patched file.
