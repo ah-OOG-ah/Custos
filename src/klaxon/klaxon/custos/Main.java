@@ -1,5 +1,10 @@
 package klaxon.klaxon.custos;
 
+import static klaxon.klaxon.custos.Names.MUTATION_SFX;
+import static klaxon.klaxon.custos.Names.REMOVE_FILE;
+import static klaxon.klaxon.custos.Names.RESERVED_NAMES;
+import static klaxon.klaxon.custos.Names.trimSfx;
+
 import java.io.BufferedInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -123,7 +128,7 @@ public class Main {
 
     private static void installPackage(Path path, Path targetDirectory) {
         try (final var basePackage = new ZipFile(path.toFile())) {
-            final var custosRemove = basePackage.getEntry(".custosremove");
+            final var custosRemove = basePackage.getEntry(REMOVE_FILE);
             final Set<String> removed;
             if (custosRemove != null) {
                 final var lines = new InputStreamReader(basePackage.getInputStream(custosRemove))
@@ -146,10 +151,11 @@ public class Main {
                 final var entry = entries.next();
                 final var name = entry.getName();
 
-                if (name.equals(".custosremove")) continue;
+                // Don't unpack reserved file names. They're not intended to actually be installed!
+                if (RESERVED_NAMES.contains(name)) continue;
                 else if (removed.contains(name))
                     throw new IllegalArgumentException("Package attempted to remove a file it contains!");
-                else if (name.endsWith(".custos") && removed.contains(name.substring(0, name.length() - 7)))
+                else if (name.endsWith(MUTATION_SFX) && removed.contains(trimSfx(name, MUTATION_SFX)))
                     throw new IllegalArgumentException("Package attempted to remove a file it mutates!");
 
                 final var entryPath = targetDirectory.resolve(entry.getName());
