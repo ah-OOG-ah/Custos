@@ -28,7 +28,7 @@ public class Main {
             }
         }
 
-        final var basePath = checkBasePackage(config);
+        final var basePath = dlAndCheckPackage(config.base);
         deleteUnignoredFiles(serverPath);
 
         IO.println("Installing base package...");
@@ -134,35 +134,4 @@ public class Main {
         }
     }
 
-    /// Checks if the base package exists and matches the checksum. If not, downloads it.
-    /// @return Path to the main package.
-    private static Path checkBasePackage(Config config) {
-        final var baseURL = config.basePackage;
-        final var name = config.baseHash.truncated() + "-" + Path.of(baseURL.getPath()).getFileName();
-        final var basePath = Path.of(".custos", name);
-
-        // Check if the file exists and the hash validates
-        if (!basePath.toFile().isFile()) {
-            IO.println("Downloading base package");
-            try {
-                var dl = Channels.newChannel(baseURL.openStream());
-                Files.createDirectories(Path.of(".custos"));
-                try (var os = new FileOutputStream(basePath.toFile())) {
-                    os.getChannel().transferFrom(dl, 0, Long.MAX_VALUE);
-                }
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-            IO.println("Download complete.");
-        }
-
-        // Check if the hash matches
-        if (!config.baseHash.fileMatches(basePath)) {
-            throw new RuntimeException("base package mismatch!");
-        } else {
-            IO.println("Base package hash match");
-        }
-
-        return basePath;
-    }
 }

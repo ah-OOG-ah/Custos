@@ -90,18 +90,19 @@ public class Config {
 
     final String serverName;
     public final String serverLocation;
-    public final URL basePackage;
-    final String baseFormat;
-    public final Hash baseHash;
+    public final Package base;
     public final List<Package> overlays;
 
     private Config(Properties props, List<Package> overlays) {
         this.serverName = props.getProperty(SERVER_NAME.value);
         this.serverLocation = props.getProperty(SERVER_LOCATION.value);
 
-        this.basePackage = parseURL(props.getProperty(Keys.BASE_PACKAGE.value));
-        this.baseFormat = requireNonNull(props.getProperty(BASE_FORMAT.value));
-        this.baseHash = new Hash(requireNonNull(props.getProperty(BASE_HASH.value)));
+        this.base = new Package(
+            "base",
+            parseURL(props.getProperty(Keys.BASE_PACKAGE.value)),
+            props.getProperty(BASE_FORMAT.value),
+            new Hash(requireNonNull(props.getProperty(BASE_HASH.value))));
+
         overlays.sort(naturalOrder());
         this.overlays = overlays;
     }
