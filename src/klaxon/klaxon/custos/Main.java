@@ -10,6 +10,8 @@ import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.zip.ZipFile;
+import klaxon.klaxon.custos.cfg.Config;
+import klaxon.klaxon.custos.cfg.Package;
 
 public class Main {
     static void main() {
@@ -40,7 +42,7 @@ public class Main {
         }
     }
 
-    private static Path dlAndCheckPackage(Config.Overlay package_) {
+    private static Path dlAndCheckPackage(Package package_) {
         final var source = package_.location();
         final var filename = package_.hash().truncated() + "-" + Path.of(source.getPath()).getFileName();
         final var path = Path.of(".custos", filename);

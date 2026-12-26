@@ -1,14 +1,14 @@
-package klaxon.klaxon.custos;
+package klaxon.klaxon.custos.cfg;
 
 
 import static java.nio.file.StandardOpenOption.READ;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Objects.requireNonNull;
-import static klaxon.klaxon.custos.Config.Keys.ALL_KEYS;
-import static klaxon.klaxon.custos.Config.Keys.BASE_FORMAT;
-import static klaxon.klaxon.custos.Config.Keys.BASE_HASH;
-import static klaxon.klaxon.custos.Config.Keys.SERVER_LOCATION;
-import static klaxon.klaxon.custos.Config.Keys.SERVER_NAME;
+import static klaxon.klaxon.custos.cfg.Config.Keys.ALL_KEYS;
+import static klaxon.klaxon.custos.cfg.Config.Keys.BASE_FORMAT;
+import static klaxon.klaxon.custos.cfg.Config.Keys.BASE_HASH;
+import static klaxon.klaxon.custos.cfg.Config.Keys.SERVER_LOCATION;
+import static klaxon.klaxon.custos.cfg.Config.Keys.SERVER_NAME;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -88,27 +88,14 @@ public class Config {
         }
     }
 
-    public record Overlay(String name, URL location, String format, Hash hash) implements Comparable<Overlay> {
-        public Overlay {
-            Objects.requireNonNull(location);
-            Objects.requireNonNull(format);
-            Objects.requireNonNull(hash);
-        }
-
-        @Override
-        public int compareTo(Overlay o) {
-            return name.compareTo(o.name);
-        }
-    }
-
     final String serverName;
-    final String serverLocation;
-    final URL basePackage;
+    public final String serverLocation;
+    public final URL basePackage;
     final String baseFormat;
-    final Hash baseHash;
-    final List<Overlay> overlays;
+    public final Hash baseHash;
+    public final List<Package> overlays;
 
-    private Config(Properties props, List<Overlay> overlays) {
+    private Config(Properties props, List<Package> overlays) {
         this.serverName = props.getProperty(SERVER_NAME.value);
         this.serverLocation = props.getProperty(SERVER_LOCATION.value);
 
@@ -134,7 +121,7 @@ public class Config {
         }
     }
 
-    static Config load(Path location) {
+    public static Config load(Path location) {
         final var rawProps = new Properties(DEFAULTS);
         try {
             rawProps.load(Files.newInputStream(location, READ));
@@ -146,7 +133,7 @@ public class Config {
         }
 
         final var props = new Properties();
-        final var overlays = new ArrayList<Overlay>();
+        final var overlays = new ArrayList<Package>();
         rawProps.keySet().forEach(o -> {
             // we don't have to cast this to a string, the set check already does that
             //noinspection SuspiciousMethodCalls
@@ -158,7 +145,7 @@ public class Config {
             // It's only a package URL if it's overlays.XXXXX, with no further periods.
             if (key.lastIndexOf(".") != 8) return;
 
-            overlays.add(new Overlay(
+            overlays.add(new Package(
                 key.substring(9),
                 parseURL(rawProps.getProperty(key)),
                 rawProps.getProperty(key + ".format"),
