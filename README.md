@@ -48,6 +48,14 @@ Custos maintains these in two ways:
 ### 4. Install overlays.
 Finally, the *intended* point of Custos.
 Custos can apply an overlay to the base package. 
+Each overlay is specified with a key like
+```properties
+overlays.000-omni=omni-nh-1.0.0.zip
+overlays.000-omni.format=.minecraft
+overlays.000-omni.hash=<I haven't made this yet>
+```
+Note that the leading three numbers are optional - overlays are ordered alphabetically, so an easy way to order them is by just prefixing them with numbers.
+
 Overlays are normal archives.
 They get unpacked into the directory erasing older files.
 They can also *remove* files, by including a .custosremove file.
@@ -69,3 +77,25 @@ That is, `foo` will not match anything but `server root/foo`.
 
 # On `.custosremove`
 For simplicity's sake, this is merely a list of files and directories to delete, one per line.
+
+# On formats
+The only supported format right now is `.minecraft`.
+I hope to change this in the future.
+Technically, the format doesn't have to be linked to the container... but right now Custos only handles ZIP files.
+
+Custos does not necessarily care about the difference between client and server archives.
+Most likely, the final workflow would simply compose of sticking different overlays for a client and server on top of a base package.
+
+### `.minecraft`
+This is simply a `.minecraft` folder.
+What were you expecting?
+```
+scientia/
+├── config/
+├── mods/
+├── forge-1.7.10-10.13.4.1614-1.7.10-universal.jar
+├── minecraft_server.1.7.10.jar
+├── server.properties
+└── whitelist.json
+```
+You get the idea.
