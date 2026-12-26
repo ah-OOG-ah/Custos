@@ -8,7 +8,10 @@ import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.util.zip.ZipException;
+import java.util.zip.ZipFile;
 
 public class Main {
     static void main() {
@@ -25,13 +28,32 @@ public class Main {
             }
         }
 
-        checkMainPackage(config);
+        final var mainPath = checkMainPackage(config);
         deleteUnignoredFiles(serverPath);
 
-        // Install files from the main package, overwriting main files as appropriate
+        // Install files from the main package, overwriting ignored files if present
+        IO.println("Installing base package...");
+        try (final var mainPackage = new ZipFile(mainPath.toFile())) {
+            final var entries = mainPackage.entries().asIterator();
+            while (entries.hasNext()) {
+                final var entry = entries.next();
+                final var entryPath = serverPath.resolve(entry.getName());
+                if (entry.isDirectory()) Files.createDirectories(entryPath);
+                else {
+                    Files.createDirectories(entryPath.getParent());
+                    Files.write(
+                            entryPath,
+                            mainPackage.getInputStream(entry).readAllBytes());
+                }
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private static void deleteUnignoredFiles(Path serverPath) {
+        IO.println("Clearing old files...");
+
         final var ignore = new Ignore(Path.of(".custosignore"));
         try {
             Files.walkFileTree(serverPath, new SimpleFileVisitor<>() {
@@ -76,7 +98,9 @@ public class Main {
         }
     }
 
-    private static void checkMainPackage(Config config) {
+    /// Checks if the main package exists and matches the checksum. If not, downloads it.
+    /// @return Path to the main package.
+    private static Path checkMainPackage(Config config) {
         final var mainURL = config.basePackage;
         final var name = config.baseHash.truncated() + "-" + Path.of(mainURL.getPath()).getFileName();
         final var mainPath = Path.of(".custos", name);
@@ -102,5 +126,7 @@ public class Main {
         } else {
             IO.println("Main package hash match");
         }
+
+        return mainPath;
     }
 }
