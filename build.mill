@@ -1,10 +1,12 @@
 package build
 import mill.T
 import mill.api.{PathRef, Task}
-import mill.javalib.{Dep, JavaModule}
+import mill.javalib.{Dep, DepSyntax, JavaModule}
 
 object `package` extends JavaModule {
-  def mvnDeps: T[Seq[Dep]] = Seq()
+  def mvnDeps: T[Seq[Dep]] = Seq(
+    mvn"commons-io:commons-io:2.22.0"
+  )
   def mainClass: T[Option[String]] = Some("klaxon.klaxon.custos.Main")
   def jvmVersion = "25"
 
