@@ -61,9 +61,12 @@ Note that the leading three numbers are optional - overlays are ordered alphabet
 
 Overlays are normal archives.
 They get unpacked into the directory erasing older files.
-They can also *remove* files, by including a .custosremove file (TODO).
+They can also *remove* files, by including a .custosremove file.
+`.custosremove` is applied *before* files are unpacked; it is an error if it attempts to delete a file that is present or mutated in the archive.
+If you want to replace a file, just include it normally; if you want to mutate one, why would you delete it first?
+However, removing a file that isn't present is *not* an error, it just doesn't do anything.
 
-However, sometimes you want more complex mutations (TODO).
+Sometimes you want more complex mutations (TODO).
 If a file ends in `.custos`, it is interpreted as a mutation of the equivalent base file - i.e. `foo.cfg.custos` is a mutation of `foo.custos`.
 If the base file does not exist, it is an error.
 `.custos` files have a custom format, typically similar to the format of the patched file.
@@ -80,6 +83,7 @@ That is, `foo` will not match anything but `server root/foo`.
 
 # On `.custosremove`
 For simplicity's sake, this is merely a list of files and directories to delete, one per line.
+Blank lines are ignored.
 
 # On formats
 The only supported format right now is `.minecraft`.

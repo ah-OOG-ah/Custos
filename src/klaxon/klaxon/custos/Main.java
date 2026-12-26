@@ -1,7 +1,9 @@
 package klaxon.klaxon.custos;
 
+import java.io.BufferedInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.channels.Channels;
 import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.FileVisitResult;
@@ -9,9 +11,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.zip.ZipFile;
 import klaxon.klaxon.custos.cfg.Config;
 import klaxon.klaxon.custos.cfg.Package;
+import org.apache.commons.io.FileUtils;
 
 public class Main {
     static void main() {
@@ -117,9 +122,33 @@ public class Main {
 
     private static void installPackage(Path path, Path targetDirectory) {
         try (final var basePackage = new ZipFile(path.toFile())) {
+            final var custosRemove = basePackage.getEntry(".custosremove");
+            final Set<String> removed;
+            if (custosRemove != null) {
+                final var lines = new InputStreamReader(basePackage.getInputStream(custosRemove))
+                        .readAllLines().stream()
+                        .filter(s -> !s.isBlank())
+                        .toList();
+                for (var line : lines) {
+                    final var removePath = targetDirectory.resolve(line);
+                    FileUtils.deleteQuietly(removePath.toFile());
+                }
+                removed = Set.copyOf(lines);
+            } else {
+                removed = Set.of();
+            }
+
             final var entries = basePackage.entries().asIterator();
             while (entries.hasNext()) {
                 final var entry = entries.next();
+                final var name = entry.getName();
+
+                if (name.equals(".custosremove")) continue;
+                else if (removed.contains(name))
+                    throw new IllegalArgumentException("Package attempted to remove a file it contains!");
+                else if (name.endsWith(".custos") && removed.contains(name.substring(0, name.length() - 7)))
+                    throw new IllegalArgumentException("Package attempted to remove a file it mutates!");
+
                 final var entryPath = targetDirectory.resolve(entry.getName());
                 if (entry.isDirectory()) Files.createDirectories(entryPath);
                 else {
