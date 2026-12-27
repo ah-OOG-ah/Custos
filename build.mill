@@ -1,7 +1,14 @@
+//| mvnDeps:
+//| - org.antlr:antlr4:4.13.2
+
 package build
-import mill.T
 import mill.api.Task
 import mill.javalib.{Dep, DepSyntax, JavaModule}
+import mill.{PathRef, T}
+import org.antlr.runtime.RecognitionException
+import org.antlr.v4.Tool
+import org.antlr.v4.runtime.atn.ATNState
+import org.stringtemplate.v4.STGroup
 
 object `package` extends JavaModule {
   def mvnDeps: T[Seq[Dep]] = Seq(
@@ -10,6 +17,44 @@ object `package` extends JavaModule {
   )
   def mainClass: T[Option[String]] = Some("klaxon.klaxon.custos.Main")
   def jvmVersion = "25"
+
+  def grammarSources: Task.Simple[PathRef] = Task.Source("grammars")
+  def generatedSources: T[Seq[PathRef]] = Task {
+    //*
+    val jvm = ProcessHandle.current().info().command()
+    if (jvm.isEmpty)
+      throw new RuntimeException("Failed to get location of current JVM. Possibly a permissions issue? or use linux idk")
+    IO.println(new Tool())
+
+    // Scrape the ANTLR tool jar location + deps
+    // I just added a class every time it threw ClassNotFoundException.
+    val classpath = Seq(classOf[Tool], classOf[RecognitionException], classOf[ATNState], classOf[STGroup])
+      .map(c => c.getProtectionDomain.getCodeSource.getLocation.getPath)
+      .reduce((l, r) => l + ":" + r)
+    def generateParser(grammar: String): Unit = {
+      val antlr = ProcessBuilder()
+        .command(
+          jvm.get(),
+          "-cp", classpath,
+          "org.antlr.v4.Tool",
+          "-o", Task.dest.toString(),
+          grammar)
+        .directory(moduleDir.toIO)
+        .redirectError((Task.dest / "antlr.log").toIO)
+        .redirectOutput((Task.dest / "antlr.log").toIO)
+        .start()
+      val exitCode = antlr.waitFor()
+      if (exitCode != 0)
+        throw new RuntimeException("ANTLR failed somehow! exit code " + exitCode)
+    }
+
+    os.walk(grammarSources().path)
+      // ANTLR reports the path given in a comment on each generated file.
+      // Relative paths avoid leaking the build directory into there.
+      .foreach(p => generateParser(p.relativeTo(moduleDir).toString()))
+
+    Seq(PathRef(Task.dest))
+  }
 
   def deploy(): Task.Command[Unit] = Task.Command {
     val builtJar = assembly()
