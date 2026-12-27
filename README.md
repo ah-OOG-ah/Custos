@@ -69,6 +69,7 @@ However, removing a file that isn't present is *not* an error, it just doesn't d
 Sometimes you want more complex mutations (TODO).
 If a file ends in `.custos`, it is interpreted as a mutation of the equivalent base file - i.e. `foo.cfg.custos` is a mutation of `foo.custos`.
 If the base file does not exist, it is an error.
+If the base file is also included in the archive, it is an error - replace *or* mutate it, not both.
 `.custos` files have a custom format, typically similar to the format of the patched file.
 Each patched format needs code support; it is not automatic.
 

@@ -6,7 +6,7 @@ build/
 .kotlin
 out
 .bsp
-stage/target
+stage/*target
 example
 
 ### IntelliJ IDEA ###
