@@ -7,7 +7,7 @@ build/
 out
 .bsp
 stage/target
-example/
+example
 
 ### IntelliJ IDEA ###
 .idea/
