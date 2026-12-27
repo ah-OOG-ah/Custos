@@ -49,6 +49,8 @@ public class Main {
             var path = dlAndCheckPackage(overlay);
             installPackage(path, serverPath);
         }
+
+        IO.println("Finished installation!");
     }
 
     private static void deleteUnignoredFiles(Path serverPath) {
