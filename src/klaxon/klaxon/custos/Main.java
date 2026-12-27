@@ -5,7 +5,6 @@ import static klaxon.klaxon.custos.Names.REMOVE_FILE;
 import static klaxon.klaxon.custos.Names.RESERVED_NAMES;
 import static klaxon.klaxon.custos.Names.trimSfx;
 
-import java.io.BufferedInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -17,7 +16,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.util.HashSet;
 import java.util.Set;
 import java.util.zip.ZipFile;
 import klaxon.klaxon.custos.cfg.Config;
