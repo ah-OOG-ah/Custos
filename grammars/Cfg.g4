@@ -1,28 +1,53 @@
 grammar Cfg;
+@parser::members {
+    public static boolean isMutator = false;
+}
 
-// An identifier is an alphabetical string.
-ID : [a-zA-Z]+ ;
-// A raw string value is wrapped in non-escaped double uotes and does not contain newlines.
-STR : '"' (ESC|.)*? '"';
-// but we also need to escape backslashes now. Also, this is a fragment because it shouldn't be global.
-fragment ESC : '\\"' | '\\\\' ;
+// A comment is discarded.
+COMMENT : '#' .*? '\n' -> skip ;
 
-// Finally, strip whitespace
-WS : [ \n\r\t]+ -> skip ;
+fragment DIGIT : [0-9] ;
+fragment CHAR : [a-zA-Z\u0080-\u00FF_] ;
+// Identifiers start with a letter
+ID : CHAR (CHAR|DIGIT)* ;
 
-// A config file is a series of configs and config groups.
-file : (cfg|group)* EOF ;
+// Integers can be negated
+//INTEGER : '-'?DIGIT+ ;
 
-// A string config is a mutator, string type, an identifier, and a string value.
-strCfg : mutator 'S:' ID '=' STR;
-// A string list config is a mutator, string type, and identifier, and a list of string values.
-strListCfg : mutator 'S:' ID '=' '{' (STR (',' STR)*)? '}';
+// Escaped strings are uoted
+ESTR : '"' ('\\'|'\\"'|.)*? '"' ;
 
-// A config is a string or string list config
-cfg : strCfg | strListCfg;
+// Values start with a '='
+BOOL : '=' ('true'|'false') ;
+INT : '=' '-'? DIGIT+ ;
+// Strings may not start with {, as that is ambiguous with string lists.
+STR : '=' (~[{\n]~[\n]*)?|ESTR;
 
-// A group is an identifier and braces, wrapping other configs or groups.
-group : ID '{' (cfg|group)* '}' ;
+// Finally: string lists. aaaaa
+fragment RAW_STR : ~[ \t\r\n},]+ ;
+fragment WS : [ \r\t\n]+;
+STRLS : '={' (WS? (RAW_STR|ESTR) (WS? ',' WS? (RAW_STR|ESTR))* )? WS? '}' ;
 
-// A mutator can be appending, replacing, or subtracting.
-mutator : '+' | '=' | '-' ;
+// Discard further whitespace
+FWS : [ \r\t\n]+ -> skip ;
+
+// A config file is made of pieces
+file : piece* EOF;
+
+// A piece is a config or group, preceded by comments.
+piece : (cfg|group) ;
+
+// A config is a boolean, int, string, or string list
+cfg : boolCfg|intCfg|strCfg|strListCfg;
+// A group is a string, wrapping pieces in brackets
+group : (ESTR|ID) '{' piece* '}' ;
+
+boolCfg : 'B:' ID BOOL ;
+intCfg : 'I:' ID INT ;
+// The lexer can't distinguish these two, just accept either.
+strCfg : 'S:' ID (STR|INT) ;
+
+// String list configs take a mutator - replace, append, subtract - iff we're parsing a mutation file.
+strListCfg : {isMutator}?  mutator 'S:' ID STRLS
+           | {!isMutator}? 'S:' ID STRLS ;
+mutator : '=' | '+' | '-' ;
