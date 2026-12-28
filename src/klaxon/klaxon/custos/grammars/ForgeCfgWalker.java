@@ -2,6 +2,7 @@ package klaxon.klaxon.custos.grammars;
 
 import java.util.List;
 import java.util.Stack;
+import java.util.regex.Pattern;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgBaseListener;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgParser;
 import klaxon.klaxon.custos.mutate.UCT;
@@ -54,6 +55,26 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
         var cfg = new UCT.StrCfg(ctx.ID().getText());
         var value = ctx.INT() != null ? ctx.INT() : ctx.STR();
         cfg.value = value.toString().substring(1);
+        activeGroup.peek().add(cfg);
+    }
+
+    private static final Pattern STRING_TOKEN = Pattern.compile("\"(?<etext>(\\\\|\"|.)*?)\"|(?<rtext>[^,\\s]+)");
+
+    @Override
+    public void exitStrListCfg(ForgeCfgParser.StrListCfgContext ctx) {
+        var cfg = new UCT.StrListCfg(ctx.ID().getText());
+        var value = ctx.STRLS().getText();
+
+        // Trim ={ and }
+        value = value.substring(2, value.length() - 1);
+
+        // Split list into tokens;
+        cfg.value = STRING_TOKEN.matcher(value).results().map(mr -> {
+            var etext = mr.group("etext");
+            return etext == null
+                    ? mr.group("rtext")
+                    : unescape(etext);
+        }).toList();
         activeGroup.peek().add(cfg);
     }
 
