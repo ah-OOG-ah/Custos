@@ -1,9 +1,6 @@
 grammar ForgeCfg;
-@header {
-    package klaxon.klaxon.custos.grammars.forgecfg;
-}
 @parser::members {
-    public static boolean isMutator = false;
+public boolean isMutator = false;
 }
 
 // A comment is discarded.

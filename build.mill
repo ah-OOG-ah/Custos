@@ -10,6 +10,8 @@ import org.antlr.v4.Tool
 import org.antlr.v4.runtime.atn.ATNState
 import org.stringtemplate.v4.STGroup
 
+import scala.Seq
+
 object `package` extends JavaModule {
   def mvnDeps: T[Seq[Dep]] = Seq(
     mvn"commons-io:commons-io:2.22.0",
@@ -32,14 +34,16 @@ object `package` extends JavaModule {
       .map(c => c.getProtectionDomain.getCodeSource.getLocation.getPath)
       .reduce((l, r) => l + ":" + r)
     def generateParser(grammar: String): Unit = {
+      val grammarName = grammar.substring(0, grammar.length - 3).toLowerCase;
       val antlr = ProcessBuilder()
         .command(
           jvm.get(),
           "-cp", classpath,
           "org.antlr.v4.Tool",
-          "-o", Task.dest.toString(),
+          "-o", (Task.dest / "klaxon" / "klaxon" / "custos" / "grammars" / grammarName).toString(),
+          "-package", "klaxon.klaxon.custos.grammars." + grammarName,
           grammar)
-        .directory(moduleDir.toIO)
+        .directory((moduleDir / "grammars").toIO)
         .redirectError((Task.dest / "antlr.log").toIO)
         .redirectOutput((Task.dest / "antlr.log").toIO)
         .start()
@@ -51,7 +55,7 @@ object `package` extends JavaModule {
     os.walk(grammarSources().path)
       // ANTLR reports the path given in a comment on each generated file.
       // Relative paths avoid leaking the build directory into there.
-      .foreach(p => generateParser(p.relativeTo(moduleDir).toString()))
+      .foreach(p => generateParser(p.last))
 
     Seq(PathRef(Task.dest))
   }
