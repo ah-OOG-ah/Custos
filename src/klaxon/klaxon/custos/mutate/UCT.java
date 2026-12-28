@@ -71,6 +71,27 @@ public class UCT {
         }
     }
 
+    public static class StrListCfg implements Node {
+        public final String name;
+        public List<String> value = new ArrayList<>();
+
+        public StrListCfg(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String toString() {
+            var builder = new StringBuilder();
+            builder.append("\nStrListCfg[").append(name).append("]={");
+            for (var s : value) {
+                builder.append("\n\t").append(s).append(",");
+            }
+            builder.deleteCharAt(builder.length() - 1);
+            builder.append("\n}");
+            return builder.toString();
+        }
+    }
+
     @Override
     public String toString() {
         var builder = new StringBuilder();
