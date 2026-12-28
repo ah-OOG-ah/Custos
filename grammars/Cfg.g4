@@ -1,4 +1,7 @@
 grammar Cfg;
+@header {
+    package klaxon.klaxon.custos.grammars.forgecfg;
+}
 @parser::members {
     public static boolean isMutator = false;
 }
