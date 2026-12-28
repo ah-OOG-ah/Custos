@@ -1,0 +1,84 @@
+package klaxon.klaxon.custos.mutate;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/// A Universal Config Tree is a generalized tree, capable of representing any configuration file... in theory.
+/// In practice? We'll see.
+public class UCT {
+    public List<Node> children = new ArrayList<>();
+
+    public interface Node {}
+    public static class Group implements Node {
+        public final String name;
+        public final List<Node> children = new ArrayList<>();
+
+        public Group(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String toString() {
+            var builder = new StringBuilder();
+            builder.append("\nGroup[").append(name).append("] {");
+            for (var n : children) {
+                builder.append(n.toString().replace("\n", "\n\t"));
+            }
+            builder.append("\n}");
+            return builder.toString();
+        }
+    }
+
+    public static class BoolCfg implements Node {
+        public final String name;
+        public boolean value = false;
+
+        public BoolCfg(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String toString() {
+            return "\nBoolCfg[" + name + "]=" + value;
+        }
+    }
+
+    public static class IntCfg implements Node {
+        public final String name;
+        public int value = 0;
+
+        public IntCfg(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String toString() {
+            return "\nIntCfg[" + name + "]=" + value;
+        }
+    }
+
+    public static class StrCfg implements Node {
+        public final String name;
+        public String value = "";
+
+        public StrCfg(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String toString() {
+            return "\nStrCfg[" + name + "]=" + value;
+        }
+    }
+
+    @Override
+    public String toString() {
+        var builder = new StringBuilder();
+        builder.append("Root {");
+        for (var n : children) {
+            builder.append(n.toString().replace("\n", "\n\t"));
+        }
+        builder.append("\n}");
+        return builder.toString();
+    }
+}
