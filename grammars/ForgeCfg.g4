@@ -1,4 +1,4 @@
-grammar Cfg;
+grammar ForgeCfg;
 @header {
     package klaxon.klaxon.custos.grammars.forgecfg;
 }
