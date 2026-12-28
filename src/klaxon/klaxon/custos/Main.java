@@ -16,10 +16,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import klaxon.klaxon.custos.cfg.Config;
 import klaxon.klaxon.custos.cfg.Package;
+import klaxon.klaxon.custos.mutate.Mutations;
 import org.apache.commons.io.FileUtils;
 
 public class Main {
@@ -127,11 +131,11 @@ public class Main {
     }
 
     private static void installPackage(Path path, Path targetDirectory) {
-        try (final var basePackage = new ZipFile(path.toFile())) {
-            final var custosRemove = basePackage.getEntry(REMOVE_FILE);
+        try (final var packageZip = new ZipFile(path.toFile())) {
+            final var custosRemove = packageZip.getEntry(REMOVE_FILE);
             final Set<String> removed;
             if (custosRemove != null) {
-                final var lines = new InputStreamReader(basePackage.getInputStream(custosRemove))
+                final var lines = new InputStreamReader(packageZip.getInputStream(custosRemove))
                         .readAllLines().stream()
                         .filter(s -> !s.isBlank())
                         .toList();
@@ -146,7 +150,10 @@ public class Main {
                 removed = Set.of();
             }
 
-            final var entries = basePackage.entries().asIterator();
+            final var entrySet = new HashSet<String>();
+            packageZip.entries().asIterator().forEachRemaining(e -> entrySet.add(e.getName()));
+
+            final var entries = packageZip.entries().asIterator();
             while (entries.hasNext()) {
                 final var entry = entries.next();
                 final var name = entry.getName();
@@ -154,9 +161,28 @@ public class Main {
                 // Don't unpack reserved file names. They're not intended to actually be installed!
                 if (RESERVED_NAMES.contains(name)) continue;
                 else if (removed.contains(name))
-                    throw new IllegalArgumentException("Package attempted to remove a file it contains!");
-                else if (name.endsWith(MUTATION_SFX) && removed.contains(trimSfx(name, MUTATION_SFX)))
-                    throw new IllegalArgumentException("Package attempted to remove a file it mutates!");
+                    throw new IllegalArgumentException("Package attempted to include a file it deletes!");
+                else if (name.endsWith(MUTATION_SFX)) {
+                    var nameSansCustos = trimSfx(name, MUTATION_SFX);
+                    if (removed.contains(nameSansCustos))
+                        throw new IllegalArgumentException("Package attempted to mutate a file it deletes!");
+
+                    // Check if the mutation is legal
+                    if (entrySet.contains(nameSansCustos))
+                        throw new IllegalArgumentException("Package attempted to include a file it mutates!");
+
+                    // Check if we can apply the mutation
+                    var mutation = Mutations.fromExtension(nameSansCustos);
+                    if (mutation == null) throw new UnsupportedOperationException("No mutation available for " + name);
+
+                    var basePath = targetDirectory.resolve(nameSansCustos);
+                    var baseText = Files.readString(basePath);
+                    var mutationText = new InputStreamReader(packageZip.getInputStream(entry)).readAllAsString();
+                    var mutatedText = mutation.mutate(baseText, mutationText);
+                    Files.writeString(basePath, mutatedText);
+
+                    continue;
+                }
 
                 final var entryPath = targetDirectory.resolve(entry.getName());
                 if (entry.isDirectory()) Files.createDirectories(entryPath);
@@ -164,7 +190,7 @@ public class Main {
                     Files.createDirectories(entryPath.getParent());
                     Files.write(
                             entryPath,
-                            basePackage.getInputStream(entry).readAllBytes());
+                            packageZip.getInputStream(entry).readAllBytes());
                 }
             }
         } catch (IOException e) {
