@@ -3,6 +3,7 @@ package klaxon.klaxon.custos.mutate;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
+import klaxon.klaxon.custos.grammars.ForgeCfgDumper;
 import klaxon.klaxon.custos.grammars.ForgeCfgWalker;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgLexer;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgParser;
@@ -42,7 +43,7 @@ public enum Mutations {
         mutParser.isMutator = true;
         mutParser.file();
 
-        return uct.toString();
+        return ForgeCfgDumper.dumpChildren(uct);
     }
 
     public static Mutations fromExtension(String filename) {
