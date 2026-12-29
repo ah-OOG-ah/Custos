@@ -33,8 +33,10 @@ FWS : [ \r\t\n]+ -> skip ;
 file : piece* EOF;
 
 // A piece is a config or group, preceded by comments.
-piece : COMMENT* (cfg|group) ;
+piece : comments? (cfg|group) ;
 
+// This is only separate so it parses in the right order
+comments : COMMENT+ ;
 // A config is a boolean, int, string, or string list
 cfg : boolCfg|intCfg|strCfg|strListCfg;
 // A group is a string, wrapping pieces in brackets
