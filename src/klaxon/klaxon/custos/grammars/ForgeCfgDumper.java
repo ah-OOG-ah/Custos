@@ -9,14 +9,14 @@ public class ForgeCfgDumper {
         var builder = new StringBuilder();
         for (var child : node.children)
             builder.append(asForgeCfg(child));
-        return builder.toString();
+        return builder.toString().stripLeading();
     }
 
     /// Dump a UCT into Forge config format. Yipee.
     public static String asForgeCfg(Node node) {
         var builder = new StringBuilder();
         if (node.comments.isEmpty())
-            builder.append("\n\n");
+            builder.append("\n");
         else
             for (var comment : node.comments)
                 builder.append("\n\n# ").append(comment.value().replace("\n", "\n# "));
