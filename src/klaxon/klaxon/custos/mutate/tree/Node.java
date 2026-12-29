@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Objects;
 
 /// The nodes in a UCT. Note: for ease of printing, every node adds a preceding newline when toString()ed.
-public interface Node {
+public sealed interface Node {
     String name();
     void mutate(Node value);
     List<Comment> comments();
@@ -30,7 +30,7 @@ public interface Node {
 
     record Comment(String value) {}
 
-    abstract class AbstractNode implements Node {
+    abstract sealed class AbstractNode implements Node {
         public final String name;
         public final List<Comment> comments;
 
@@ -58,7 +58,7 @@ public interface Node {
         }
     }
 
-    class Group extends AbstractNode {
+    final class Group extends AbstractNode {
         private final ArrayList<Node> children = new ArrayList<>();
 
         public Group(String name) {
@@ -122,7 +122,7 @@ public interface Node {
         }
     }
 
-    class BoolCfg extends AbstractNode {
+    final class BoolCfg extends AbstractNode {
         public boolean value = false;
 
         public BoolCfg(String name, List<Comment> comments) {
@@ -142,7 +142,7 @@ public interface Node {
         }
     }
 
-    class IntCfg extends AbstractNode {
+    final class IntCfg extends AbstractNode {
         public int value = 0;
 
         public IntCfg(String name, List<Comment> comments) {
@@ -162,7 +162,7 @@ public interface Node {
         }
     }
 
-    class StrCfg extends AbstractNode {
+    final class StrCfg extends AbstractNode {
         public String value = "";
 
         public StrCfg(String name, List<Comment> comments) {
@@ -182,7 +182,7 @@ public interface Node {
         }
     }
 
-    class StrListCfg extends AbstractNode {
+    final class StrListCfg extends AbstractNode {
         private final List<String> value;
         public Mutation mut = null;
 
