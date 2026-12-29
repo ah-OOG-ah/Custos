@@ -75,6 +75,8 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
                     ? mr.group("rtext")
                     : unescape(etext);
         }).toList();
+        var mut = ctx.mutator();
+        cfg.mut = mut == null ? null : UCT.Mutation.fromChar(mut.start.getText());
         activeGroup.peek().add(cfg);
     }
 
