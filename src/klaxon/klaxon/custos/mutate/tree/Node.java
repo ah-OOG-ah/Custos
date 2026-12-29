@@ -9,6 +9,24 @@ import klaxon.klaxon.custos.mutate.UCT;
 public interface Node {
     String name();
 
+    enum Mutation {
+        REPLACE("="), APPEND("+"), SUBTRACT("-");
+
+        public final String charr;
+        Mutation(String charr) {
+            this.charr = charr;
+        }
+
+        public static Mutation fromChar(String charr) {
+            return switch (charr) {
+                case "=" -> REPLACE;
+                case "+" -> APPEND;
+                case "-" -> SUBTRACT;
+                default -> throw new IllegalArgumentException(charr + " is not a mutator");
+            };
+        }
+    }
+
     interface ParentNode extends Node {
         Node get(String key);
         Stream<Node> children();

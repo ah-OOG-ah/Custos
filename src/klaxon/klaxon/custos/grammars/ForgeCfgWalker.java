@@ -80,7 +80,7 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
                     : unescape(etext);
         }).toList();
         var mut = ctx.mutator();
-        cfg.mut = mut == null ? null : UCT.Mutation.fromChar(mut.start.getText());
+        cfg.mut = mut == null ? null : Node.Mutation.fromChar(mut.start.getText());
         activeGroup.peek().add(cfg);
     }
 
