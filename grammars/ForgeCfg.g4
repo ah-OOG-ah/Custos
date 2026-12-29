@@ -3,16 +3,14 @@ grammar ForgeCfg;
 public boolean isMutator = false;
 }
 
-// A comment is discarded.
-COMMENT : '#' .*? '\n' -> skip ;
+// A comment is potentially multiple lines
+fragment WS_NO_NL : [ \t]+ ;
+COMMENT : ('#' .*? '\n' WS_NO_NL?)+ ;
 
 fragment DIGIT : [0-9] ;
 fragment CHAR : [a-zA-Z\u0080-\u00FF_] ;
 // Identifiers start with a letter
 ID : CHAR (CHAR|DIGIT)* ;
-
-// Integers can be negated
-//INTEGER : '-'?DIGIT+ ;
 
 // Escaped strings are uoted
 ESTR : '"' ('\\'|'\\"'|.)*? '"' ;
@@ -35,7 +33,7 @@ FWS : [ \r\t\n]+ -> skip ;
 file : piece* EOF;
 
 // A piece is a config or group, preceded by comments.
-piece : (cfg|group) ;
+piece : COMMENT* (cfg|group) ;
 
 // A config is a boolean, int, string, or string list
 cfg : boolCfg|intCfg|strCfg|strListCfg;
