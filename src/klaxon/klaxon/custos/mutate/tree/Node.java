@@ -5,12 +5,36 @@ import java.util.List;
 import java.util.Objects;
 
 /// The nodes in a UCT. Note: for ease of printing, every node adds a preceding newline when toString()ed.
-public sealed interface Node {
-    String name();
-    void mutate(Node value);
-    List<Comment> comments();
+public sealed abstract class Node {
 
-    enum Mutation {
+    public Node(String name, List<Comment> comments) {
+        this.name = name;
+        this.comments = comments;
+    }
+
+    public final String name;
+    public final List<Comment> comments;
+
+    public String name() { return name; }
+
+    abstract void mutate(Node value);
+
+    @Override
+    public String toString() {
+        if (comments.isEmpty()) return "";
+        var builder = new StringBuilder();
+        for (var comment : comments) {
+            if (comment.value.contains("\n"))
+                builder.append("\nComment[\n\t")
+                        .append(comment.value.replace("\n", "\n\t"))
+                        .append("\n]");
+            else
+                builder.append("\nComment[").append(comment.value).append("]");
+        }
+        return builder.toString();
+    }
+
+    public enum Mutation {
         REPLACE("="), APPEND("+"), SUBTRACT("-");
 
         public final String charr;
@@ -28,37 +52,9 @@ public sealed interface Node {
         }
     }
 
-    record Comment(String value) {}
+    public record Comment(String value) {}
 
-    abstract sealed class AbstractNode implements Node {
-        public final String name;
-        public final List<Comment> comments;
-
-        public AbstractNode(String name, List<Comment> comments) {
-            this.name = name;
-            this.comments = comments;
-        }
-
-        @Override public String name() { return name; }
-        @Override public List<Comment> comments() { return comments; }
-
-        @Override
-        public String toString() {
-            if (comments.isEmpty()) return "";
-            var builder = new StringBuilder();
-            for (var comment : comments) {
-                if (comment.value.contains("\n"))
-                    builder.append("\nComment[\n\t")
-                        .append(comment.value.replace("\n", "\n\t"))
-                        .append("\n]");
-                else
-                    builder.append("\nComment[").append(comment.value).append("]");
-            }
-            return builder.toString();
-        }
-    }
-
-    final class Group extends AbstractNode {
+    public static final class Group extends Node {
         private final ArrayList<Node> children = new ArrayList<>();
 
         public Group(String name) {
@@ -122,7 +118,7 @@ public sealed interface Node {
         }
     }
 
-    final class BoolCfg extends AbstractNode {
+    public static final class BoolCfg extends Node {
         public boolean value = false;
 
         public BoolCfg(String name, List<Comment> comments) {
@@ -142,7 +138,7 @@ public sealed interface Node {
         }
     }
 
-    final class IntCfg extends AbstractNode {
+    public static final class IntCfg extends Node {
         public int value = 0;
 
         public IntCfg(String name, List<Comment> comments) {
@@ -162,7 +158,7 @@ public sealed interface Node {
         }
     }
 
-    final class StrCfg extends AbstractNode {
+    public static final class StrCfg extends Node {
         public String value = "";
 
         public StrCfg(String name, List<Comment> comments) {
@@ -182,7 +178,7 @@ public sealed interface Node {
         }
     }
 
-    final class StrListCfg extends AbstractNode {
+    public static final class StrListCfg extends Node {
         private final List<String> value;
         public Mutation mut = null;
 
