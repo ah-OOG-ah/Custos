@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgBaseListener;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgParser;
 import klaxon.klaxon.custos.mutate.UCT;
@@ -15,8 +14,12 @@ import klaxon.klaxon.custos.mutate.tree.Node;
 /// Walks a ForgeCfg tree and produces a UCT.
 public class ForgeCfgWalker extends ForgeCfgBaseListener {
     private final Stack<Node.Group> activeGroup = new Stack<>();
-    private final UCT result = new UCT();
+    private final Node.Group result;
     private boolean finished = false;
+
+    public ForgeCfgWalker(Node.Group rootNode) {
+        result = rootNode;
+    }
 
     @Override
     public void enterFile(ForgeCfgParser.FileContext ctx) {
@@ -31,9 +34,9 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
 
     @Override
     public void enterGroup(ForgeCfgParser.GroupContext ctx) {
-        var group = new UCT.Group(unescape(ctx.start.getText()));
-        activeGroup.peek().mutate(List.of(), group);
-        activeGroup.push(group);
+        var groupName = unescape(ctx.start.getText());
+        activeGroup.peek().mutate(List.of(), new Node.Group(groupName));
+        activeGroup.push((Node.Group) activeGroup.peek().get(groupName));
     }
 
     @Override
@@ -90,7 +93,7 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
         activeGroup.peek().mutate(List.of(), cfg);
     }
 
-    public UCT getResult() {
+    public Node.Group getResult() {
         if (!finished) throw new IllegalStateException("Haven't parsed yet!");
         return result;
     }
