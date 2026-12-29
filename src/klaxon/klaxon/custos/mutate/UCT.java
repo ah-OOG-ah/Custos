@@ -74,6 +74,7 @@ public class UCT {
     public static class StrListCfg implements Node {
         public final String name;
         public List<String> value = new ArrayList<>();
+        public Mutation mut = null;
 
         public StrListCfg(String name) {
             this.name = name;
@@ -82,13 +83,31 @@ public class UCT {
         @Override
         public String toString() {
             var builder = new StringBuilder();
-            builder.append("\nStrListCfg[").append(name).append("]={");
+            builder.append("\nStrListCfg[").append(mut == null ? "" : mut.charr).append("|").append(name).append("]={");
             for (var s : value) {
                 builder.append("\n\t").append(s).append(",");
             }
             builder.deleteCharAt(builder.length() - 1);
             builder.append("\n}");
             return builder.toString();
+        }
+    }
+
+    public enum Mutation {
+        REPLACE("="), APPEND("+"), SUBTRACT("-");
+
+        public final String charr;
+        Mutation(String charr) {
+            this.charr = charr;
+        }
+
+        public static Mutation fromChar(String charr) {
+            return switch (charr) {
+                case "=" -> REPLACE;
+                case "+" -> APPEND;
+                case "-" -> SUBTRACT;
+                default -> throw new IllegalArgumentException(charr + " is not a mutator");
+            };
         }
     }
 
