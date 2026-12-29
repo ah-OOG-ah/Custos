@@ -6,10 +6,11 @@ import java.util.regex.Pattern;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgBaseListener;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgParser;
 import klaxon.klaxon.custos.mutate.UCT;
+import klaxon.klaxon.custos.mutate.tree.Node;
 
 /// Walks a ForgeCfg tree and produces a UCT.
 public class ForgeCfgWalker extends ForgeCfgBaseListener {
-    private final Stack<List<UCT.Node>> activeGroup = new Stack<>();
+    private final Stack<List<Node>> activeGroup = new Stack<>();
     private final UCT result = new UCT();
     private boolean finished = false;
 

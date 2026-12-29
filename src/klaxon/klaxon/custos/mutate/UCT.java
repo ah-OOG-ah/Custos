@@ -1,96 +1,18 @@
 package klaxon.klaxon.custos.mutate;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
+import java.util.Stack;
+import java.util.stream.Stream;
+import klaxon.klaxon.custos.mutate.tree.Node;
 
 /// A Universal Config Tree is a generalized tree, capable of representing any configuration file... in theory.
 /// In practice? We'll see.
-public class UCT {
-    public List<Node> children = new ArrayList<>();
-
-    public interface Node {}
-    public static class Group implements Node {
-        public final String name;
-        public final List<Node> children = new ArrayList<>();
-
-        public Group(String name) {
-            this.name = name;
-        }
-
-        @Override
-        public String toString() {
-            var builder = new StringBuilder();
-            builder.append("\nGroup[").append(name).append("] {");
-            for (var n : children) {
-                builder.append(n.toString().replace("\n", "\n\t"));
-            }
-            builder.append("\n}");
-            return builder.toString();
-        }
-    }
-
-    public static class BoolCfg implements Node {
-        public final String name;
-        public boolean value = false;
-
-        public BoolCfg(String name) {
-            this.name = name;
-        }
-
-        @Override
-        public String toString() {
-            return "\nBoolCfg[" + name + "]=" + value;
-        }
-    }
-
-    public static class IntCfg implements Node {
-        public final String name;
-        public int value = 0;
-
-        public IntCfg(String name) {
-            this.name = name;
-        }
-
-        @Override
-        public String toString() {
-            return "\nIntCfg[" + name + "]=" + value;
-        }
-    }
-
-    public static class StrCfg implements Node {
-        public final String name;
-        public String value = "";
-
-        public StrCfg(String name) {
-            this.name = name;
-        }
-
-        @Override
-        public String toString() {
-            return "\nStrCfg[" + name + "]=" + value;
-        }
-    }
-
-    public static class StrListCfg implements Node {
-        public final String name;
-        public List<String> value = new ArrayList<>();
-        public Mutation mut = null;
-
-        public StrListCfg(String name) {
-            this.name = name;
-        }
-
-        @Override
-        public String toString() {
-            var builder = new StringBuilder();
-            builder.append("\nStrListCfg[").append(mut == null ? "" : mut.charr).append("|").append(name).append("]={");
-            for (var s : value) {
-                builder.append("\n\t").append(s).append(",");
-            }
-            builder.deleteCharAt(builder.length() - 1);
-            builder.append("\n}");
-            return builder.toString();
-        }
+public class UCT extends Node.Group {
+    public UCT() {
+        super("Root");
     }
 
     public enum Mutation {
@@ -111,14 +33,22 @@ public class UCT {
         }
     }
 
-    @Override
-    public String toString() {
-        var builder = new StringBuilder();
-        builder.append("Root {");
-        for (var n : children) {
-            builder.append(n.toString().replace("\n", "\n\t"));
+    public Node get(List<String> key) {
+        if (key.isEmpty()) throw new IllegalArgumentException();
+        var strKey = String.join(".", key);
+
+        Node value = this;
+        for (var part : key) {
+            if (value == null) return null;
+            if (!(value instanceof ParentNode pn))
+                throw new IllegalArgumentException(strKey + " is an invalid config key!");
+            value = pn.get(part);
         }
-        builder.append("\n}");
-        return builder.toString();
+        return value;
+    }
+
+    /// Merges the given UCT into this one.
+    public void mutate(UCT mutator) {
+
     }
 }
