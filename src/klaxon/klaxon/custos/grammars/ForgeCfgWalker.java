@@ -1,8 +1,12 @@
 package klaxon.klaxon.custos.grammars;
 
+import static java.util.stream.Collectors.toCollection;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgBaseListener;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgParser;
 import klaxon.klaxon.custos.mutate.UCT;
@@ -10,14 +14,14 @@ import klaxon.klaxon.custos.mutate.tree.Node;
 
 /// Walks a ForgeCfg tree and produces a UCT.
 public class ForgeCfgWalker extends ForgeCfgBaseListener {
-    private final Stack<List<Node>> activeGroup = new Stack<>();
+    private final Stack<Node.Group> activeGroup = new Stack<>();
     private final UCT result = new UCT();
     private boolean finished = false;
 
     @Override
     public void enterFile(ForgeCfgParser.FileContext ctx) {
         if (finished) throw new IllegalStateException("Already parsed a tree!");
-        activeGroup.push(result.children);
+        activeGroup.push(result);
     }
 
     @Override
@@ -28,8 +32,8 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
     @Override
     public void enterGroup(ForgeCfgParser.GroupContext ctx) {
         var group = new UCT.Group(unescape(ctx.start.getText()));
-        activeGroup.peek().add(group);
-        activeGroup.push(group.children);
+        activeGroup.peek().mutate(List.of(), group);
+        activeGroup.push(group);
     }
 
     @Override
@@ -41,14 +45,14 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
     public void exitBoolCfg(ForgeCfgParser.BoolCfgContext ctx) {
         var cfg = new UCT.BoolCfg(ctx.ID().getText());
         cfg.value = Boolean.parseBoolean(ctx.BOOL().toString().substring(1));
-        activeGroup.peek().add(cfg);
+        activeGroup.peek().mutate(List.of(), cfg);
     }
 
     @Override
     public void exitIntCfg(ForgeCfgParser.IntCfgContext ctx) {
         var cfg = new UCT.IntCfg(ctx.ID().getText());
         cfg.value = Integer.parseInt(ctx.INT().toString().substring(1));
-        activeGroup.peek().add(cfg);
+        activeGroup.peek().mutate(List.of(), cfg);
     }
 
     @Override
@@ -56,14 +60,14 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
         var cfg = new UCT.StrCfg(ctx.ID().getText());
         var value = ctx.INT() != null ? ctx.INT() : ctx.STR();
         cfg.value = value.toString().substring(1);
-        activeGroup.peek().add(cfg);
+        activeGroup.peek().mutate(List.of(), cfg);
     }
 
     private static final Pattern STRING_TOKEN = Pattern.compile("\"(?<etext>(\\\\|\"|.)*?)\"|(?<rtext>[^,\\s]+)");
 
     @Override
     public void exitStrListCfg(ForgeCfgParser.StrListCfgContext ctx) {
-        var cfg = new UCT.StrListCfg(ctx.ID().getText());
+        var cfgName = ctx.ID().getText();
         var value = ctx.STRLS().getText();
 
         // Trim ={ and }
@@ -73,15 +77,17 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
         value = value.substring(0, value.length() - 1);
 
         // Split list into tokens;
-        cfg.value = STRING_TOKEN.matcher(value).results().map(mr -> {
+        var cfgValue = STRING_TOKEN.matcher(value).results().map(mr -> {
             var etext = mr.group("etext");
             return etext == null
                     ? mr.group("rtext")
                     : unescape(etext);
-        }).toList();
+        }).collect(toCollection(ArrayList::new));
+        var cfg = new Node.StrListCfg(cfgName, cfgValue);
+
         var mut = ctx.mutator();
         cfg.mut = mut == null ? null : Node.Mutation.fromChar(mut.start.getText());
-        activeGroup.peek().add(cfg);
+        activeGroup.peek().mutate(List.of(), cfg);
     }
 
     public UCT getResult() {

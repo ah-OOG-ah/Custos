@@ -1,8 +1,10 @@
 package klaxon.klaxon.custos.mutate.tree;
 
+import java.security.Key;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 import klaxon.klaxon.custos.mutate.UCT;
 
 public interface Node {
@@ -53,6 +55,17 @@ public interface Node {
                     .orElse(null);
         }
 
+        /// Return a stream of all descendants in depth-first order, tagged with their keys.
+        public Stream<KeyedNode> stream() {
+            return children.stream().flatMap(n -> {
+                if (n instanceof Group g)
+                    return Stream.concat(
+                            Stream.of(new KeyedNode(g)),
+                            g.stream().peek(kn -> kn.key.add(g.name)));
+                return Stream.of(new KeyedNode(n));
+            });
+        }
+
         /// Change the value of a node or create one.
         /// @param key The key to the node in reverse order; i.e. the first element is the parent's name, and the last
         ///            is the oldest ancestor.
@@ -61,7 +74,9 @@ public interface Node {
         public void mutate(List<String> key, Node value) {
             if (key.isEmpty()) {
                 var node = get(value.name());
-                node.mutate(value);
+                if (node == null) children.add(value);
+                else node.mutate(value);
+                return;
             }
 
             // Key wasn't empty, the node is at least a grandchild
@@ -159,11 +174,16 @@ public interface Node {
 
     class StrListCfg implements Node {
         public final String name;
-        public List<String> value = new ArrayList<>();
+        private final List<String> value;
         public UCT.Mutation mut = null;
 
         public StrListCfg(String name) {
+            this(name, new ArrayList<>());
+        }
+
+        public StrListCfg(String name, ArrayList<String> value) {
             this.name = name;
+            this.value = value;
         }
 
         @Override
@@ -187,8 +207,14 @@ public interface Node {
             switch (cfg.mut) {
                 case APPEND -> value.addAll(cfg.value);
                 case SUBTRACT -> value.removeAll(cfg.value);
-                default -> value = cfg.value;
+                default -> { value.clear(); value.addAll(cfg.value); }
             }
+        }
+    }
+
+    record KeyedNode(List<String> key, Node value) {
+        public KeyedNode(Node value) {
+            this(new ArrayList<>(), value);
         }
     }
 }
