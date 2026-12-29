@@ -3,11 +3,11 @@ package klaxon.klaxon.custos.mutate.tree;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Stream;
 import klaxon.klaxon.custos.mutate.UCT;
 
 public interface Node {
     String name();
+    void mutate(Node value);
 
     enum Mutation {
         REPLACE("="), APPEND("+"), SUBTRACT("-");
@@ -27,14 +27,9 @@ public interface Node {
         }
     }
 
-    interface ParentNode extends Node {
-        Node get(String key);
-        Stream<Node> children();
-    }
-
-    class Group implements ParentNode {
+    class Group implements Node {
         public final String name;
-        public final List<Node> children = new ArrayList<>();
+        private final ArrayList<Node> children = new ArrayList<>();
 
         public Group(String name) {
             this.name = name;
@@ -51,7 +46,6 @@ public interface Node {
             return builder.toString();
         }
 
-        @Override
         public Node get(String key) {
             return children.stream()
                     .filter(n -> Objects.equals(n.name(), key))
@@ -59,15 +53,39 @@ public interface Node {
                     .orElse(null);
         }
 
-        /// Returns a depth-first iterator over the children.
-        @Override public Stream<Node> children() {
-            return children.stream().flatMap(n -> {
-                if (!(n instanceof ParentNode pn)) return Stream.of(n);
-                return Stream.concat(Stream.of(pn), pn.children());
-            });
+        /// Change the value of a node or create one.
+        /// @param key The key to the node in reverse order; i.e. the first element is the parent's name, and the last
+        ///            is the oldest ancestor.
+        /// @throws IllegalArgumentException if the value is of a different type to a present node.
+        /// @throws IllegalArgumentException if the path is illegal (i.e. ).
+        public void mutate(List<String> key, Node value) {
+            if (key.isEmpty()) {
+                var node = get(value.name());
+                node.mutate(value);
+            }
+
+            // Key wasn't empty, the node is at least a grandchild
+            var next = key.removeLast();
+            var node = get(next);
+            if (node instanceof Group group) {
+                group.mutate(key, value);
+            } else if (node == null) {
+                var group = new Group(next);
+                children.add(group);
+                group.mutate(key, value);
+            } else {
+                throw new IllegalArgumentException("Cannot set node with a non-group ancestor!");
+            }
         }
 
         @Override public String name() { return name; }
+
+        @Override
+        public void mutate(Node node) {
+            if (!(node instanceof Group))
+                throw new IllegalArgumentException("Cannot set group to non-group!");
+            // Do nothing, groups have no info to set.
+        }
     }
 
     class BoolCfg implements Node {
@@ -84,6 +102,13 @@ public interface Node {
         }
 
         @Override public String name() { return name; }
+
+        @Override
+        public void mutate(Node node) {
+            if (!(node instanceof BoolCfg cfg))
+                throw new IllegalArgumentException("Cannot set bool config to non-bool-config!");
+            value = cfg.value;
+        }
     }
 
     class IntCfg implements Node {
@@ -100,6 +125,13 @@ public interface Node {
         }
 
         @Override public String name() { return name; }
+
+        @Override
+        public void mutate(Node node) {
+            if (!(node instanceof IntCfg cfg))
+                throw new IllegalArgumentException("Cannot set int config to non-int-config!");
+            value = cfg.value;
+        }
     }
 
     class StrCfg implements Node {
@@ -116,6 +148,13 @@ public interface Node {
         }
 
         @Override public String name() { return name; }
+
+        @Override
+        public void mutate(Node node) {
+            if (!(node instanceof StrCfg cfg))
+                throw new IllegalArgumentException("Cannot set string config to non-string-config!");
+            value = cfg.value;
+        }
     }
 
     class StrListCfg implements Node {
@@ -140,5 +179,16 @@ public interface Node {
         }
 
         @Override public String name() { return name; }
+
+        @Override
+        public void mutate(Node node) {
+            if (!(node instanceof StrListCfg cfg))
+                throw new IllegalArgumentException("Cannot set string list config to non-string-list-config!");
+            switch (cfg.mut) {
+                case APPEND -> value.addAll(cfg.value);
+                case SUBTRACT -> value.removeAll(cfg.value);
+                default -> value = cfg.value;
+            }
+        }
     }
 }
