@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
+/// The nodes in a UCT. Note: for ease of printing, every node adds a preceding newline when toString()ed.
 public interface Node {
     String name();
     void mutate(Node value);
@@ -41,6 +42,21 @@ public interface Node {
 
         @Override public String name() { return name; }
         @Override public List<Comment> comments() { return comments; }
+
+        @Override
+        public String toString() {
+            if (comments.isEmpty()) return "";
+            var builder = new StringBuilder();
+            for (var comment : comments) {
+                if (comment.value.contains("\n"))
+                    builder.append("\nComment[\n\t")
+                        .append(comment.value.replace("\n", "\n\t"))
+                        .append("\n]");
+                else
+                    builder.append("\nComment[").append(comment.value).append("]");
+            }
+            return builder.toString();
+        }
     }
 
     class Group extends AbstractNode {
@@ -56,7 +72,7 @@ public interface Node {
 
         @Override
         public String toString() {
-            var builder = new StringBuilder();
+            var builder = new StringBuilder(super.toString());
             builder.append("\nGroup[").append(name).append("] {");
             for (var n : children) {
                 builder.append(n.toString().replace("\n", "\n\t"));
@@ -127,7 +143,7 @@ public interface Node {
 
         @Override
         public String toString() {
-            return "\nBoolCfg[" + name + "]=" + value;
+            return super.toString() + "\nBoolCfg[" + name + "]=" + value;
         }
 
         @Override
@@ -147,7 +163,7 @@ public interface Node {
 
         @Override
         public String toString() {
-            return "\nIntCfg[" + name + "]=" + value;
+            return super.toString() + "\nIntCfg[" + name + "]=" + value;
         }
 
         @Override
@@ -167,7 +183,7 @@ public interface Node {
 
         @Override
         public String toString() {
-            return "\nStrCfg[" + name + "]=" + value;
+            return super.toString() + "\nStrCfg[" + name + "]=" + value;
         }
 
         @Override
@@ -189,7 +205,7 @@ public interface Node {
 
         @Override
         public String toString() {
-            var builder = new StringBuilder();
+            var builder = new StringBuilder(super.toString());
             builder.append("\nStrListCfg[").append(mut == null ? "" : mut.charr).append("|").append(name).append("]={");
             for (var s : value) {
                 builder.append("\n\t").append(s).append(",");
