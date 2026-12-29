@@ -51,8 +51,8 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
     }
 
     @Override
-    public void enterGroup(ForgeCfgParser.GroupContext ctx) {
-        var groupName = unescape(ctx.start.getText());
+    public void enterGroupContent(ForgeCfgParser.GroupContentContext ctx) {
+        var groupName = unescape(((ForgeCfgParser.GroupContext) ctx.getParent()).id().getText());
         activeGroup.peek().mutate(List.of(), new Node.Group(groupName, drainComments()));
         // We redo the lookup to avoid overwriting the tree, if it doesn't take the mutation.
         activeGroup.push((Node.Group) activeGroup.peek().get(groupName));
@@ -65,21 +65,21 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
 
     @Override
     public void exitBoolCfg(ForgeCfgParser.BoolCfgContext ctx) {
-        var cfg = new Node.BoolCfg(ctx.ID().getText(), drainComments());
+        var cfg = new Node.BoolCfg(unescape(ctx.id().getText()), drainComments());
         cfg.value = Boolean.parseBoolean(ctx.BOOL().toString().substring(1));
         activeGroup.peek().mutate(List.of(), cfg);
     }
 
     @Override
     public void exitIntCfg(ForgeCfgParser.IntCfgContext ctx) {
-        var cfg = new Node.IntCfg(ctx.ID().getText(), drainComments());
+        var cfg = new Node.IntCfg(unescape(ctx.id().getText()), drainComments());
         cfg.value = Integer.parseInt(ctx.INT().toString().substring(1));
         activeGroup.peek().mutate(List.of(), cfg);
     }
 
     @Override
     public void exitStrCfg(ForgeCfgParser.StrCfgContext ctx) {
-        var cfg = new Node.StrCfg(ctx.ID().getText(), drainComments());
+        var cfg = new Node.StrCfg(unescape(ctx.id().getText()), drainComments());
         var value = ctx.INT() != null ? ctx.INT() : ctx.STR();
         cfg.value = value.toString().substring(1);
         activeGroup.peek().mutate(List.of(), cfg);
@@ -89,7 +89,7 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
 
     @Override
     public void exitStrListCfg(ForgeCfgParser.StrListCfgContext ctx) {
-        var cfgName = ctx.ID().getText();
+        var cfgName = unescape(ctx.id().getText());
         var value = ctx.STRLS().getText();
 
         // Trim ={ and }
