@@ -175,10 +175,6 @@ public interface Node {
         private final List<String> value;
         public Mutation mut = null;
 
-        public StrListCfg(String name) {
-            this(name, new ArrayList<>());
-        }
-
         public StrListCfg(String name, ArrayList<String> value) {
             this.name = name;
             this.value = value;
