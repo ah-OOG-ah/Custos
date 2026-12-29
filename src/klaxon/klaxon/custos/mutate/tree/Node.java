@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 public interface Node {
     String name();
     void mutate(Node value);
+    List<Comment> comments();
 
     enum Mutation {
         REPLACE("="), APPEND("+"), SUBTRACT("-");
@@ -27,12 +28,30 @@ public interface Node {
         }
     }
 
-    class Group implements Node {
+    record Comment(String value) {}
+
+    abstract class AbstractNode implements Node {
         public final String name;
+        public final List<Comment> comments;
+
+        public AbstractNode(String name, List<Comment> comments) {
+            this.name = name;
+            this.comments = comments;
+        }
+
+        @Override public String name() { return name; }
+        @Override public List<Comment> comments() { return comments; }
+    }
+
+    class Group extends AbstractNode {
         private final ArrayList<Node> children = new ArrayList<>();
 
         public Group(String name) {
-            this.name = name;
+            this(name, List.of());
+        }
+
+        public Group(String name, List<Comment> comments) {
+            super(name, comments);
         }
 
         @Override
@@ -91,8 +110,6 @@ public interface Node {
             }
         }
 
-        @Override public String name() { return name; }
-
         @Override
         public void mutate(Node node) {
             if (!(node instanceof Group))
@@ -101,20 +118,17 @@ public interface Node {
         }
     }
 
-    class BoolCfg implements Node {
-        public final String name;
+    class BoolCfg extends AbstractNode {
         public boolean value = false;
 
-        public BoolCfg(String name) {
-            this.name = name;
+        public BoolCfg(String name, List<Comment> comments) {
+            super(name, comments);
         }
 
         @Override
         public String toString() {
             return "\nBoolCfg[" + name + "]=" + value;
         }
-
-        @Override public String name() { return name; }
 
         @Override
         public void mutate(Node node) {
@@ -124,20 +138,17 @@ public interface Node {
         }
     }
 
-    class IntCfg implements Node {
-        public final String name;
+    class IntCfg extends AbstractNode {
         public int value = 0;
 
-        public IntCfg(String name) {
-            this.name = name;
+        public IntCfg(String name, List<Comment> comments) {
+            super(name, comments);
         }
 
         @Override
         public String toString() {
             return "\nIntCfg[" + name + "]=" + value;
         }
-
-        @Override public String name() { return name; }
 
         @Override
         public void mutate(Node node) {
@@ -147,20 +158,17 @@ public interface Node {
         }
     }
 
-    class StrCfg implements Node {
-        public final String name;
+    class StrCfg extends AbstractNode {
         public String value = "";
 
-        public StrCfg(String name) {
-            this.name = name;
+        public StrCfg(String name, List<Comment> comments) {
+            super(name, comments);
         }
 
         @Override
         public String toString() {
             return "\nStrCfg[" + name + "]=" + value;
         }
-
-        @Override public String name() { return name; }
 
         @Override
         public void mutate(Node node) {
@@ -170,13 +178,12 @@ public interface Node {
         }
     }
 
-    class StrListCfg implements Node {
-        public final String name;
+    class StrListCfg extends AbstractNode {
         private final List<String> value;
         public Mutation mut = null;
 
-        public StrListCfg(String name, ArrayList<String> value) {
-            this.name = name;
+        public StrListCfg(String name, List<Comment> comments, List<String> value) {
+            super(name, comments);
             this.value = value;
         }
 
@@ -191,8 +198,6 @@ public interface Node {
             builder.append("\n}");
             return builder.toString();
         }
-
-        @Override public String name() { return name; }
 
         @Override
         public void mutate(Node node) {

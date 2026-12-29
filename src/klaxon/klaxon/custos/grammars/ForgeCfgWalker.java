@@ -16,6 +16,15 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
     private final Node.Group result;
     private boolean finished = false;
 
+    // Comments are accumulated and then dropped onto whatever piece follows.
+    // This is because comments
+    private ArrayList<Node.Comment> comments = new ArrayList<>();
+    private List<Node.Comment> drainComments() {
+        var drain = comments;
+        comments = new ArrayList<>();
+        return drain;
+    }
+
     public ForgeCfgWalker(Node.Group rootNode) {
         result = rootNode;
     }
@@ -32,9 +41,19 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
     }
 
     @Override
+    public void exitComments(ForgeCfgParser.CommentsContext ctx) {
+        for (var comment : ctx.COMMENT()) {
+            // Trim leading space, up to and including the comment character '#'
+            var text = comment.getText().replaceAll("(?<=\\n|^)\\s*?#", "");
+            comments.add(new Node.Comment(text));
+        }
+    }
+
+    @Override
     public void enterGroup(ForgeCfgParser.GroupContext ctx) {
         var groupName = unescape(ctx.start.getText());
-        activeGroup.peek().mutate(List.of(), new Node.Group(groupName));
+        activeGroup.peek().mutate(List.of(), new Node.Group(groupName, drainComments()));
+        // We redo the lookup to avoid overwriting the tree, if it doesn't take the mutation.
         activeGroup.push((Node.Group) activeGroup.peek().get(groupName));
     }
 
@@ -45,21 +64,21 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
 
     @Override
     public void exitBoolCfg(ForgeCfgParser.BoolCfgContext ctx) {
-        var cfg = new Node.BoolCfg(ctx.ID().getText());
+        var cfg = new Node.BoolCfg(ctx.ID().getText(), drainComments());
         cfg.value = Boolean.parseBoolean(ctx.BOOL().toString().substring(1));
         activeGroup.peek().mutate(List.of(), cfg);
     }
 
     @Override
     public void exitIntCfg(ForgeCfgParser.IntCfgContext ctx) {
-        var cfg = new Node.IntCfg(ctx.ID().getText());
+        var cfg = new Node.IntCfg(ctx.ID().getText(), drainComments());
         cfg.value = Integer.parseInt(ctx.INT().toString().substring(1));
         activeGroup.peek().mutate(List.of(), cfg);
     }
 
     @Override
     public void exitStrCfg(ForgeCfgParser.StrCfgContext ctx) {
-        var cfg = new Node.StrCfg(ctx.ID().getText());
+        var cfg = new Node.StrCfg(ctx.ID().getText(), drainComments());
         var value = ctx.INT() != null ? ctx.INT() : ctx.STR();
         cfg.value = value.toString().substring(1);
         activeGroup.peek().mutate(List.of(), cfg);
@@ -85,7 +104,7 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
                     ? mr.group("rtext")
                     : unescape(etext);
         }).collect(toCollection(ArrayList::new));
-        var cfg = new Node.StrListCfg(cfgName, cfgValue);
+        var cfg = new Node.StrListCfg(cfgName, drainComments(), cfgValue);
 
         var mut = ctx.mutator();
         cfg.mut = mut == null ? null : Node.Mutation.fromChar(mut.start.getText());
