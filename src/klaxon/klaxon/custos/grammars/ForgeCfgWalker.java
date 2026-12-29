@@ -17,7 +17,6 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
     private boolean finished = false;
 
     // Comments are accumulated and then dropped onto whatever piece follows.
-    // This is because comments
     private ArrayList<Node.Comment> comments = new ArrayList<>();
     private List<Node.Comment> drainComments() {
         var drain = comments;
