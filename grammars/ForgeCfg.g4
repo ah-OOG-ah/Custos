@@ -26,7 +26,7 @@ STR : '=' (~[{\n]~[\n]*)?|ESTR;
 // Finally: string lists. aaaaa
 fragment RAW_STR : ~[ \t\r\n},]+ ;
 fragment WS : [ \r\t\n]+;
-STRLS : '={' (WS? (RAW_STR|ESTR) (WS? ',' WS? (RAW_STR|ESTR))* )? WS? '}' ;
+STRLS : '=' WS? '{' (WS? (RAW_STR|ESTR) (WS? ',' WS? (RAW_STR|ESTR))* )? WS? '}' ;
 
 // Discard further whitespace
 FWS : [ \r\t\n]+ -> skip ;
