@@ -48,7 +48,7 @@ public class ForgeCfgDumper {
         return builder.toString();
     }
 
-    private static final Pattern NO_SPECIAL_CHARS = Pattern.compile("[^\\\\\"{},\\s]+");
+    private static final Pattern NO_SPECIAL_CHARS = Pattern.compile("[^\\\\\"{},()\\s]+");
     private static final Pattern ESCAPED_CHARS = Pattern.compile("[\\\\\"]");
     private static String escapeString(String identifier) {
         if (NO_SPECIAL_CHARS.matcher(identifier).matches()) return identifier;
