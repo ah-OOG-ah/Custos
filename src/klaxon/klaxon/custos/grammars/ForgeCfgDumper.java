@@ -21,23 +21,23 @@ public class ForgeCfgDumper {
             for (var comment : node.comments)
                 builder.append("\n\n# ").append(comment.value().replace("\n", "\n# "));
 
-
+        var escapedName = escapeString(node.name);
         switch (node) {
             case Node.Group group -> {
-                builder.append("\n").append(escapeString(group.name)).append(" {");
+                builder.append("\n").append(escapedName).append(" {");
                 for (var child : group.children) {
                     builder.append(asForgeCfg(child).replace("\n", "\n\t"));
                 }
                 builder.append("\n}");
             }
             case Node.BoolCfg boolCfg ->
-                    builder.append("\nB:").append(boolCfg.name).append(boolCfg.value ? "=true" : "=false");
+                    builder.append("\nB:").append(escapedName).append(boolCfg.value ? "=true" : "=false");
             case Node.IntCfg intCfg ->
-                    builder.append("\nI:").append(intCfg.name).append("=").append(intCfg.value);
+                    builder.append("\nI:").append(escapedName).append("=").append(intCfg.value);
             case Node.StrCfg strCfg ->
-                    builder.append("\nS:").append(strCfg.name).append("=").append(strCfg.value);
+                    builder.append("\nS:").append(escapedName).append("=").append(strCfg.value);
             case Node.StrListCfg strListCfg -> {
-                builder.append("\nS:").append(strListCfg.name).append("={");
+                builder.append("\nS:").append(escapedName).append("={");
                 for (var string : strListCfg.value) {
                     builder.append("\n\t").append(escapeString(string)).append(",");
                 }
@@ -51,7 +51,8 @@ public class ForgeCfgDumper {
     private static final Pattern NO_SPECIAL_CHARS = Pattern.compile("[^\\\\\"{},()\\s]+");
     private static final Pattern ESCAPED_CHARS = Pattern.compile("[\\\\\"]");
     private static String escapeString(String identifier) {
-        if (NO_SPECIAL_CHARS.matcher(identifier).matches()) return identifier;
+        if (NO_SPECIAL_CHARS.matcher(identifier).matches())
+            return identifier;
         return '"' + ESCAPED_CHARS.matcher(identifier).replaceAll("\\$0") + '"';
     }
 }
