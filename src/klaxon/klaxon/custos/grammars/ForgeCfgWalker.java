@@ -66,7 +66,10 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
         var value = ctx.STRLS().getText();
 
         // Trim ={ and }
-        value = value.substring(2, value.length() - 1);
+        value = value
+                .replaceFirst("=\\s*\\{", "")
+                .stripTrailing();
+        value = value.substring(0, value.length() - 1);
 
         // Split list into tokens;
         cfg.value = STRING_TOKEN.matcher(value).results().map(mr -> {
