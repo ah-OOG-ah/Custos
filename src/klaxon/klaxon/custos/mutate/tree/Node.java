@@ -55,7 +55,7 @@ public sealed abstract class Node {
     public record Comment(String value) {}
 
     public static final class Group extends Node {
-        private final ArrayList<Node> children = new ArrayList<>();
+        public final ArrayList<Node> children = new ArrayList<>();
 
         public Group(String name) {
             this(name, List.of());
@@ -179,7 +179,7 @@ public sealed abstract class Node {
     }
 
     public static final class StrListCfg extends Node {
-        private final List<String> value;
+        public final List<String> value;
         public Mutation mut = null;
 
         public StrListCfg(String name, List<Comment> comments, List<String> value) {
