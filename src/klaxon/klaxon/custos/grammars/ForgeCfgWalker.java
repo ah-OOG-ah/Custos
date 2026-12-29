@@ -44,8 +44,8 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
     public void exitComments(ForgeCfgParser.CommentsContext ctx) {
         for (var comment : ctx.COMMENT()) {
             var text = comment.getText()
-                    // Trim leading space, up to and including the comment character '#'
-                    .replaceAll("(?<=\\n|^)\\s*?#", "")
+                    // Trim leading space, up to and including the comment character '#' and a space, if present
+                    .replaceAll("(?<=\\n|^)\\s*?# ?", "")
                     .stripTrailing();
             comments.add(new Node.Comment(text));
         }
