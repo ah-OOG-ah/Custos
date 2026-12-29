@@ -3,7 +3,6 @@ package klaxon.klaxon.custos.mutate.tree;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Stream;
 
 /// The nodes in a UCT. Note: for ease of printing, every node adds a preceding newline when toString()ed.
 public interface Node {
@@ -86,17 +85,6 @@ public interface Node {
                     .filter(n -> Objects.equals(n.name(), key))
                     .findAny()
                     .orElse(null);
-        }
-
-        /// Return a stream of all descendants in depth-first order, tagged with their keys.
-        public Stream<KeyedNode> stream() {
-            return children.stream().flatMap(n -> {
-                if (n instanceof Group g)
-                    return Stream.concat(
-                            Stream.of(new KeyedNode(g)),
-                            g.stream().peek(kn -> kn.key.add(g.name)));
-                return Stream.of(new KeyedNode(n));
-            });
         }
 
         /// Change the value of a node or create one.
