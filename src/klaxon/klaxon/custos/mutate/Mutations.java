@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import klaxon.klaxon.custos.grammars.ForgeCfgWalker;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgLexer;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgParser;
+import klaxon.klaxon.custos.mutate.tree.Node;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 
@@ -29,7 +30,7 @@ public enum Mutations {
         var parser = new ForgeCfgParser(tokens);
 
         // Second: walk the tree and turn it into a UCT
-        var walker = new ForgeCfgWalker(new UCT());
+        var walker = new ForgeCfgWalker(new Node.Group("Root"));
         parser.addParseListener(walker);
         parser.file();
         var uct = walker.getResult();

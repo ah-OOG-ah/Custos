@@ -1,11 +1,9 @@
 package klaxon.klaxon.custos.mutate.tree;
 
-import java.security.Key;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
-import klaxon.klaxon.custos.mutate.UCT;
 
 public interface Node {
     String name();
@@ -175,7 +173,7 @@ public interface Node {
     class StrListCfg implements Node {
         public final String name;
         private final List<String> value;
-        public UCT.Mutation mut = null;
+        public Mutation mut = null;
 
         public StrListCfg(String name) {
             this(name, new ArrayList<>());

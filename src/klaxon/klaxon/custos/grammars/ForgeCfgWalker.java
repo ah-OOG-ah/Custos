@@ -8,10 +8,9 @@ import java.util.Stack;
 import java.util.regex.Pattern;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgBaseListener;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgParser;
-import klaxon.klaxon.custos.mutate.UCT;
 import klaxon.klaxon.custos.mutate.tree.Node;
 
-/// Walks a ForgeCfg tree and produces a UCT.
+/// Walks a ForgeCfg tree and produces a Universal Config Tree (TM).
 public class ForgeCfgWalker extends ForgeCfgBaseListener {
     private final Stack<Node.Group> activeGroup = new Stack<>();
     private final Node.Group result;
@@ -46,21 +45,21 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
 
     @Override
     public void exitBoolCfg(ForgeCfgParser.BoolCfgContext ctx) {
-        var cfg = new UCT.BoolCfg(ctx.ID().getText());
+        var cfg = new Node.BoolCfg(ctx.ID().getText());
         cfg.value = Boolean.parseBoolean(ctx.BOOL().toString().substring(1));
         activeGroup.peek().mutate(List.of(), cfg);
     }
 
     @Override
     public void exitIntCfg(ForgeCfgParser.IntCfgContext ctx) {
-        var cfg = new UCT.IntCfg(ctx.ID().getText());
+        var cfg = new Node.IntCfg(ctx.ID().getText());
         cfg.value = Integer.parseInt(ctx.INT().toString().substring(1));
         activeGroup.peek().mutate(List.of(), cfg);
     }
 
     @Override
     public void exitStrCfg(ForgeCfgParser.StrCfgContext ctx) {
-        var cfg = new UCT.StrCfg(ctx.ID().getText());
+        var cfg = new Node.StrCfg(ctx.ID().getText());
         var value = ctx.INT() != null ? ctx.INT() : ctx.STR();
         cfg.value = value.toString().substring(1);
         activeGroup.peek().mutate(List.of(), cfg);
