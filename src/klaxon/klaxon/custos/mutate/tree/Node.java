@@ -158,6 +158,26 @@ public sealed abstract class Node {
         }
     }
 
+    public static final class DoubleCfg extends Node {
+        public double value = 0;
+
+        public DoubleCfg(String name, List<Comment> comments) {
+            super(name, comments);
+        }
+
+        @Override
+        public String toString() {
+            return super.toString() + "\nDoubleCfg[" + name + "]=" + value;
+        }
+
+        @Override
+        public void mutate(Node node) {
+            if (!(node instanceof DoubleCfg cfg))
+                throw new IllegalArgumentException("Cannot set double config to non-double-config!");
+            value = cfg.value;
+        }
+    }
+
     public static final class StrCfg extends Node {
         public String value = "";
 
@@ -179,10 +199,10 @@ public sealed abstract class Node {
     }
 
     public static final class StrListCfg extends Node {
-        public final List<String> value;
+        public final ArrayList<String> value;
         public Mutation mut = null;
 
-        public StrListCfg(String name, List<Comment> comments, List<String> value) {
+        public StrListCfg(String name, List<Comment> comments, ArrayList<String> value) {
             super(name, comments);
             this.value = value;
         }

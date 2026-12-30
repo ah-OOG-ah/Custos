@@ -34,14 +34,16 @@ public class ForgeCfgDumper {
                     builder.append("\nB:").append(escapedName).append(boolCfg.value ? "=true" : "=false");
             case Node.IntCfg intCfg ->
                     builder.append("\nI:").append(escapedName).append("=").append(intCfg.value);
+            case Node.DoubleCfg doubleCfg ->
+                    builder.append("\nI:").append(escapedName).append("=").append(doubleCfg.value);
             case Node.StrCfg strCfg ->
                     builder.append("\nS:").append(escapedName).append("=").append(strCfg.value);
             case Node.StrListCfg strListCfg -> {
-                builder.append("\nS:").append(escapedName).append("={");
+                builder.append("\nS:").append(escapedName).append(" <");
                 for (var string : strListCfg.value) {
-                    builder.append("\n\t").append(escapeString(string)).append(",");
+                    builder.append("\n\t").append(escapeString(string));
                 }
-                builder.deleteCharAt(builder.length() - 1).append("\n}");
+                builder.append("\n >");
             }
         }
 

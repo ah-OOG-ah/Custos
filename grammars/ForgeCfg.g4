@@ -18,13 +18,13 @@ ID : CHAR (CHAR|DIGIT)* ;
 // Values start with a '='
 BOOL : '=' ('true'|'false') ;
 INT : '=' '-'? DIGIT+ ;
-// Strings may not start with {, as that is ambiguous with string lists.
-STR : '=' (~[{\n]~[\n]*)?|ESTR;
-
-// Finally: string lists. aaaaa
-fragment RAW_STR : ~[ \t\r\n},]+ ;
+DOUBLE : '=' '-'? DIGIT+'.'DIGIT+ ;
+// Strings, escaped strings, and string lists are special. They get globbed, and user code can sort them out!
+STR : '=' ~[\n]* ;
+// These must be fragments, or Bad Things:tm: happen (everything gets globbed as RAW_STR)
+fragment RAW_STR : ~[ \t\r\n>]+ ;
 fragment WS : [ \r\t\n]+;
-STRLS : '=' WS? '{' (WS? (RAW_STR|ESTR) (WS? ',' WS? (RAW_STR|ESTR))* )? WS? '}' ;
+STRLS : WS_NO_NL? '<' (WS (RAW_STR|ESTR))* WS? '>';
 
 // Discard further whitespace
 FWS : [ \r\t\n]+ -> skip ;
@@ -37,8 +37,8 @@ piece : comments? (cfg|group) ;
 
 // This is only separate so it parses in the right order
 comments : COMMENT+ ;
-// A config is a boolean, int, string, or string list
-cfg : boolCfg|intCfg|strCfg|strListCfg;
+// A config is a boolean, int, double, string, or string list
+cfg : boolCfg|intCfg|doubleCfg|strCfg|strListCfg;
 // A group is a string, wrapping pieces in brackets
 group : id groupContent ;
 // Split so we exit the group ID before entering the group's content.
@@ -49,8 +49,11 @@ id : ID|ESTR ;
 
 boolCfg : 'B:' id BOOL ;
 intCfg : 'I:' id INT ;
-// The lexer can't distinguish these two, just accept either.
-strCfg : 'S:' id (STR|INT) ;
+doubleValue : (INT|DOUBLE) ;
+doubleCfg : 'D:' id doubleValue ;
+// The lexer can't distinguish these, just accept all of them.
+strValue : STR|INT|DOUBLE ;
+strCfg : 'S:' id strValue ;
 
 // String list configs take a mutator - replace, append, subtract - iff we're parsing a mutation file.
 strListCfg : {isMutator}?  mutator 'S:' id STRLS

@@ -78,10 +78,16 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
     }
 
     @Override
+    public void exitDoubleCfg(ForgeCfgParser.DoubleCfgContext ctx) {
+        var cfg = new Node.DoubleCfg(unescape(ctx.id().getText()), drainComments());
+        cfg.value = Double.parseDouble(ctx.doubleValue().getText().substring(1));
+        activeGroup.peek().mutate(List.of(), cfg);
+    }
+
+    @Override
     public void exitStrCfg(ForgeCfgParser.StrCfgContext ctx) {
         var cfg = new Node.StrCfg(unescape(ctx.id().getText()), drainComments());
-        var value = ctx.INT() != null ? ctx.INT() : ctx.STR();
-        cfg.value = value.toString().substring(1);
+        cfg.value = ctx.strValue().getText().substring(1);
         activeGroup.peek().mutate(List.of(), cfg);
     }
 
@@ -92,19 +98,17 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
         var cfgName = unescape(ctx.id().getText());
         var value = ctx.STRLS().getText();
 
-        // Trim ={ and }
+        // Trim  < and >
         value = value
-                .replaceFirst("=\\s*\\{", "")
-                .stripTrailing();
-        value = value.substring(0, value.length() - 1);
+                .replaceFirst("\\s*<\\s*", "")
+                .stripTrailing(); // catch whitespace after the >
+        value = value.substring(0, value.length() - 1).stripTrailing(); // and before the >
 
-        // Split list into tokens;
-        var cfgValue = STRING_TOKEN.matcher(value).results().map(mr -> {
-            var etext = mr.group("etext");
-            return etext == null
-                    ? mr.group("rtext")
-                    : unescape(etext);
-        }).collect(toCollection(ArrayList::new));
+        // Extract strings from the block
+        var cfgValue = value.lines()
+                .map(String::strip)
+                .map(ForgeCfgWalker::unescape)
+                .collect(toCollection(ArrayList::new));
         var cfg = new Node.StrListCfg(cfgName, drainComments(), cfgValue);
 
         var mut = ctx.mutator();
