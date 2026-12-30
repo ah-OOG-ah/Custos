@@ -231,4 +231,37 @@ public sealed abstract class Node {
         }
     }
 
+    public static final class IntListCfg extends Node {
+        public final ArrayList<Integer> value;
+        public Mutation mut = null;
+
+        public IntListCfg(String name, List<Comment> comments, ArrayList<Integer> value) {
+            super(name, comments);
+            this.value = value;
+        }
+
+        @Override
+        public String toString() {
+            var builder = new StringBuilder(super.toString());
+            builder.append("\nIntListCfg[").append(mut == null ? "" : mut.charr).append("|").append(name).append("]={");
+            for (var s : value) {
+                builder.append("\n\t").append(s).append(",");
+            }
+            builder.deleteCharAt(builder.length() - 1);
+            builder.append("\n}");
+            return builder.toString();
+        }
+
+        @Override
+        public void mutate(Node node) {
+            if (!(node instanceof IntListCfg cfg))
+                throw new IllegalArgumentException("Cannot set string list config to non-string-list-config!");
+            switch (cfg.mut) {
+                case APPEND -> value.addAll(cfg.value);
+                case SUBTRACT -> value.removeAll(cfg.value);
+                default -> { value.clear(); value.addAll(cfg.value); }
+            }
+        }
+    }
+
 }

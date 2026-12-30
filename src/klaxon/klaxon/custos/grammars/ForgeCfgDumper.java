@@ -45,6 +45,13 @@ public class ForgeCfgDumper {
                 }
                 builder.append("\n >");
             }
+            case Node.IntListCfg intListCfg -> {
+                builder.append("\nS:").append(escapedName).append(" <");
+                for (var num : intListCfg.value) {
+                    builder.append("\n\t").append(num);
+                }
+                builder.append("\n >");
+            }
         }
 
         return builder.toString();

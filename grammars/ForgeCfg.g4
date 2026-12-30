@@ -38,7 +38,7 @@ piece : comments? (cfg|group) ;
 // This is only separate so it parses in the right order
 comments : COMMENT+ ;
 // A config is a boolean, int, double, string, or string list
-cfg : boolCfg|intCfg|doubleCfg|strCfg|strListCfg;
+cfg : boolCfg|intCfg|doubleCfg|strCfg|strListCfg|intListCfg;
 // A group is a string, wrapping pieces in brackets
 group : id groupContent ;
 // Split so we exit the group ID before entering the group's content.
@@ -55,7 +55,9 @@ doubleCfg : 'D:' id doubleValue ;
 strValue : STR|INT|DOUBLE ;
 strCfg : 'S:' id strValue ;
 
-// String list configs take a mutator - replace, append, subtract - iff we're parsing a mutation file.
+// List configs take a mutator - replace, append, subtract - iff we're parsing a mutation file.
 strListCfg : {isMutator}?  mutator 'S:' id STRLS
            | {!isMutator}? 'S:' id STRLS ;
+intListCfg : {isMutator}?  mutator 'I:' id STRLS
+           | {!isMutator}? 'I:' id STRLS ;
 mutator : '=' | '+' | '-' ;

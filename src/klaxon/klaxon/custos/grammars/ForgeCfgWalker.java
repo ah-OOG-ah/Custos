@@ -105,6 +105,29 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener implements UCTBuilder {
     }
 
     @Override
+    public void exitIntListCfg(ForgeCfgParser.IntListCfgContext ctx) {
+        var cfgName = unescape(ctx.id().getText());
+        var value = ctx.STRLS().getText();
+
+        // Trim  < and >
+        value = value
+                .replaceFirst("\\s*<\\s*", "")
+                .stripTrailing(); // catch whitespace after the >
+        value = value.substring(0, value.length() - 1).stripTrailing(); // and before the >
+
+        // Extract ints from the block
+        var cfgValue = value.lines()
+                .map(String::strip)
+                .map(Integer::parseInt)
+                .collect(toCollection(ArrayList::new));
+        var cfg = new Node.IntListCfg(cfgName, drainComments(), cfgValue);
+
+        var mut = ctx.mutator();
+        cfg.mut = mut == null ? null : Node.Mutation.fromChar(mut.start.getText());
+        activeGroup.peek().mutate(List.of(), cfg);
+    }
+
+    @Override
     public void exitStrListCfg(ForgeCfgParser.StrListCfgContext ctx) {
         var cfgName = unescape(ctx.id().getText());
         var value = ctx.STRLS().getText();
