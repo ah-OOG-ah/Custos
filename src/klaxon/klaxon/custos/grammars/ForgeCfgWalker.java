@@ -11,9 +11,9 @@ import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgParser;
 import klaxon.klaxon.custos.mutate.tree.Node;
 
 /// Walks a ForgeCfg tree and produces a Universal Config Tree (TM).
-public class ForgeCfgWalker extends ForgeCfgBaseListener {
+public class ForgeCfgWalker extends ForgeCfgBaseListener implements UCTBuilder {
     private final Stack<Node.Group> activeGroup = new Stack<>();
-    private final Node.Group result;
+    private Node.Group result;
     private boolean finished = false;
 
     // Comments are accumulated and then dropped onto whatever piece follows.
@@ -26,6 +26,18 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
 
     public ForgeCfgWalker(Node.Group rootNode) {
         result = rootNode;
+    }
+
+    @Override
+    public void accept(Node.Group uct) {
+        this.result = uct;
+        finished = false;
+    }
+
+    @Override
+    public Node.Group getResult() {
+        if (!finished) throw new IllegalStateException("Haven't parsed yet!");
+        return result;
     }
 
     @Override
@@ -114,11 +126,6 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener {
         var mut = ctx.mutator();
         cfg.mut = mut == null ? null : Node.Mutation.fromChar(mut.start.getText());
         activeGroup.peek().mutate(List.of(), cfg);
-    }
-
-    public Node.Group getResult() {
-        if (!finished) throw new IllegalStateException("Haven't parsed yet!");
-        return result;
     }
 
     private static String unescape(String id) {
