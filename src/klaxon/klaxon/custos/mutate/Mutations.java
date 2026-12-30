@@ -32,18 +32,16 @@ public enum Mutations {
 
         // Second: walk the tree and turn it into a UCT
         var walker = new ForgeCfgWalker(new Node.Group("Root"));
-        parser.addParseListener(walker);
+        walker.accept(parser);
         parser.file();
-        var uct = walker.getResult();
 
         // Third: walk the mutation tree, and mutate the UCT as we go.
-        var mutWalker = new ForgeCfgWalker(uct);
         var mutParser = new ForgeCfgParser(new CommonTokenStream(new ForgeCfgLexer(CharStreams.fromString(mutation))));
-        mutParser.addParseListener(mutWalker);
+        walker.accept(mutParser);
         mutParser.isMutator = true;
         mutParser.file();
 
-        return ForgeCfgDumper.dumpChildren(uct);
+        return ForgeCfgDumper.dumpChildren(walker.getResult());
     }
 
     public static Mutations fromExtension(String filename) {

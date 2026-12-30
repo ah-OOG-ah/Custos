@@ -9,11 +9,12 @@ import java.util.regex.Pattern;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgBaseListener;
 import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgParser;
 import klaxon.klaxon.custos.mutate.tree.Node;
+import org.antlr.v4.runtime.Parser;
 
 /// Walks a ForgeCfg tree and produces a Universal Config Tree (TM).
 public class ForgeCfgWalker extends ForgeCfgBaseListener implements UCTBuilder {
     private final Stack<Node.Group> activeGroup = new Stack<>();
-    private Node.Group result;
+    private final Node.Group result;
     private boolean finished = false;
 
     // Comments are accumulated and then dropped onto whatever piece follows.
@@ -29,8 +30,8 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener implements UCTBuilder {
     }
 
     @Override
-    public void accept(Node.Group uct) {
-        this.result = uct;
+    public void accept(Parser parser) {
+        parser.addParseListener(this);
         finished = false;
     }
 
