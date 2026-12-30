@@ -104,8 +104,6 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener implements UCTBuilder {
         activeGroup.peek().mutate(List.of(), cfg);
     }
 
-    private static final Pattern STRING_TOKEN = Pattern.compile("\"(?<etext>(\\\\|\"|.)*?)\"|(?<rtext>[^,\\s]+)");
-
     @Override
     public void exitStrListCfg(ForgeCfgParser.StrListCfgContext ctx) {
         var cfgName = unescape(ctx.id().getText());
