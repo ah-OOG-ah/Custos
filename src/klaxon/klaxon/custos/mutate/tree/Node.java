@@ -231,9 +231,4 @@ public sealed abstract class Node {
         }
     }
 
-    record KeyedNode(List<String> key, Node value) {
-        public KeyedNode(Node value) {
-            this(new ArrayList<>(), value);
-        }
-    }
 }
