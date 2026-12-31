@@ -100,7 +100,8 @@ public class ForgeCfgWalker extends ForgeCfgBaseListener implements UCTBuilder {
     @Override
     public void exitStrCfg(ForgeCfgParser.StrCfgContext ctx) {
         var cfg = new Node.StrCfg(unescape(ctx.id().getText()), drainComments());
-        cfg.value = ctx.strValue().getText().substring(1);
+        var rawVal = ctx.strValue();
+        cfg.value = rawVal.EMPTY() != null ? "" : rawVal.getText().substring(1);
         activeGroup.peek().mutate(List.of(), cfg);
     }
 

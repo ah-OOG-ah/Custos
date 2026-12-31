@@ -21,6 +21,7 @@ INT : '=' '-'? DIGIT+ ;
 DOUBLE : '=' '-'? DIGIT+'.'DIGIT+ ;
 // Strings, escaped strings, and string lists are special. They get globbed, and user code can sort them out!
 STR : '=' ~[\n]* ;
+EMPTY : '=\n' ; // no, I don't know why this doesn't match STR
 // These must be fragments, or Bad Things:tm: happen (everything gets globbed as RAW_STR)
 fragment RAW_STR : ~[ \t\r\n>]+ ;
 fragment WS : [ \r\t\n]+;
@@ -52,7 +53,7 @@ intCfg : 'I:' id INT ;
 doubleValue : (INT|DOUBLE) ;
 doubleCfg : 'D:' id doubleValue ;
 // The lexer can't distinguish these, just accept all of them.
-strValue : STR|INT|DOUBLE ;
+strValue : STR|INT|DOUBLE|EMPTY|BOOL ;
 strCfg : 'S:' id strValue ;
 
 // List configs take a mutator - replace, append, subtract - iff we're parsing a mutation file.
