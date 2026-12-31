@@ -41,7 +41,7 @@ public enum Mutations {
         mutParser.isMutator = true;
         mutParser.file();
 
-        return ForgeCfgDumper.dumpChildren(walker.getResult());
+        return new ForgeCfgDumper().dumpChildren(walker.getResult());
     }
 
     public static Mutations fromExtension(String filename) {

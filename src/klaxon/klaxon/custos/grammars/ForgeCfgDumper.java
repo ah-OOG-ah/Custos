@@ -3,17 +3,17 @@ package klaxon.klaxon.custos.grammars;
 import java.util.regex.Pattern;
 import klaxon.klaxon.custos.mutate.tree.Node;
 
-public class ForgeCfgDumper {
-    /// Same as {@link #asForgeCfg(Node)} but it skips the given node. Otherwise, you get a Root dump. Oops.
-    public static String dumpChildren(Node.Group node) {
+public class ForgeCfgDumper extends BaseDumper {
+    @Override
+    public String dumpChildren(Node.Group node) {
         var builder = new StringBuilder();
         for (var child : node.children)
-            builder.append(asForgeCfg(child));
+            builder.append(dumpNode(child));
         return builder.toString().stripLeading();
     }
 
-    /// Dump a UCT into Forge config format. Yipee.
-    public static String asForgeCfg(Node node) {
+    @Override
+    public String dumpNode(Node node) {
         var builder = new StringBuilder();
         if (node.comments.isEmpty())
             builder.append("\n");
@@ -26,7 +26,7 @@ public class ForgeCfgDumper {
             case Node.Group group -> {
                 builder.append("\n").append(escapedName).append(" {");
                 for (var child : group.children) {
-                    builder.append(asForgeCfg(child).replace("\n", "\n\t"));
+                    builder.append(dumpNode(child).replace("\n", "\n\t"));
                 }
                 builder.append("\n}");
             }
