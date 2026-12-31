@@ -178,7 +178,7 @@ public class Main {
                     var basePath = targetDirectory.resolve(nameSansCustos);
                     var baseText = Files.readString(basePath);
                     var mutationText = new InputStreamReader(packageZip.getInputStream(entry)).readAllAsString();
-                    var mutatedText = mutation.mutate(baseText, mutationText);
+                    var mutatedText = mutation.grammar.parseUCT(baseText, mutationText);
                     Files.writeString(basePath, mutatedText);
 
                     continue;

@@ -3,45 +3,21 @@ package klaxon.klaxon.custos.mutate;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
-import klaxon.klaxon.custos.grammars.ForgeCfgDumper;
-import klaxon.klaxon.custos.grammars.ForgeCfgWalker;
-import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgLexer;
-import klaxon.klaxon.custos.grammars.forgecfg.ForgeCfgParser;
-import klaxon.klaxon.custos.mutate.tree.Node;
-import org.antlr.v4.runtime.CharStreams;
-import org.antlr.v4.runtime.CommonTokenStream;
+import klaxon.klaxon.custos.grammars.ForgeCfg;
+import klaxon.klaxon.custos.grammars.Grammar;
 
 public enum Mutations {
-    FORGE(".cfg");
+    FORGE(".cfg", new ForgeCfg());
 
     private static final Map<String, Mutations> REVERSES = Arrays.stream(values())
             .collect(Collectors.toMap(m -> m.suffix, m -> m));
 
     final String suffix;
+    public final Grammar grammar;
 
-    Mutations(String suffix) {
+    Mutations(String suffix, Grammar grammar) {
         this.suffix = suffix;
-    }
-
-    public String mutate(String baseText, String mutation) {
-        // First: parse the config into a tree
-        var input = CharStreams.fromString(baseText);
-        var lexer = new ForgeCfgLexer(input);
-        var tokens = new CommonTokenStream(lexer);
-        var parser = new ForgeCfgParser(tokens);
-
-        // Second: walk the tree and turn it into a UCT
-        var walker = new ForgeCfgWalker(new Node.Group("Root"));
-        walker.accept(parser);
-        parser.file();
-
-        // Third: walk the mutation tree, and mutate the UCT as we go.
-        var mutParser = new ForgeCfgParser(new CommonTokenStream(new ForgeCfgLexer(CharStreams.fromString(mutation))));
-        walker.accept(mutParser);
-        mutParser.isMutator = true;
-        mutParser.file();
-
-        return new ForgeCfgDumper().dumpChildren(walker.getResult());
+        this.grammar = grammar;
     }
 
     public static Mutations fromExtension(String filename) {
