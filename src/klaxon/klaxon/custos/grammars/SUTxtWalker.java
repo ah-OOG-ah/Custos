@@ -43,6 +43,11 @@ public class SUTxtWalker extends SUTxtBaseListener implements UCTBuilder {
     }
 
     @Override
+    public void exitFile(SUTxtParser.FileContext ctx) {
+        finished = true;
+    }
+
+    @Override
     public void exitGroupHeader(SUTxtParser.GroupHeaderContext ctx) {
         var rawName = ctx.HEADER().getText();
         var groupName = rawName.substring(1, rawName.length() - 1);
