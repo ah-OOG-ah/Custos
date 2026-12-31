@@ -1,4 +1,10 @@
 package klaxon.klaxon.custos.grammars;
 
-public class SUTxtDumper {
+import klaxon.klaxon.custos.mutate.tree.Node;
+
+public class SUTxtDumper extends BaseDumper {
+    @Override
+    public String dumpNode(Node node) {
+        return "";
+    }
 }

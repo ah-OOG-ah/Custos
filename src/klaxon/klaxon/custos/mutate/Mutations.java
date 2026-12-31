@@ -5,9 +5,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import klaxon.klaxon.custos.grammars.ForgeCfg;
 import klaxon.klaxon.custos.grammars.Grammar;
+import klaxon.klaxon.custos.grammars.SUTxt;
 
 public enum Mutations {
-    FORGE(".cfg", new ForgeCfg());
+    FORGE(".cfg", new ForgeCfg()),
+    SUTXT(".txt", new SUTxt());
 
     private static final Map<String, Mutations> REVERSES = Arrays.stream(values())
             .collect(Collectors.toMap(m -> m.suffix, m -> m));

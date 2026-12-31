@@ -1,4 +1,13 @@
 grammar SUTxt;
+options {
+superClass = klaxon.klaxon.custos.grammars.FileParser;
+}
+@parser::members {
+@Override
+public void parse() {
+    this.file();
+}
+}
 
 HEADER : '[' [a-z]* ']' ;
 KEY : [a-z_.]+ ;

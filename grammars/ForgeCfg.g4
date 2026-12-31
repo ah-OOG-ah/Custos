@@ -1,6 +1,12 @@
 grammar ForgeCfg;
+options {
+superClass = klaxon.klaxon.custos.grammars.FileParser;
+}
 @parser::members {
-public boolean isMutator = false;
+@Override
+public void parse() {
+    this.file();
+}
 }
 
 // A comment is potentially multiple lines
