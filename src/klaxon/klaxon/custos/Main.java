@@ -43,13 +43,13 @@ public class Main {
         deleteUnignoredFiles(serverPath);
 
         IO.println("Installing base package...");
-        installPackage(basePath, serverPath);
+        installPackage(basePath, serverPath, config.base.format());
 
         // Apply each overlay in order.
         for (var overlay : config.overlays) {
             IO.println("Applying overlay " + overlay.name());
             var path = dlAndCheckPackage(overlay);
-            installPackage(path, serverPath);
+            installPackage(path, serverPath, overlay.format());
         }
 
         IO.println("Finished installation!");
@@ -128,9 +128,11 @@ public class Main {
         return path;
     }
 
-    private static void installPackage(Path path, Path targetDirectory) {
+    private static void installPackage(Path path, Path targetDirectory, Package.Format format) {
         try (final var packageZip = new ZipFile(path.toFile())) {
-            final var custosRemove = packageZip.getEntry(REMOVE_FILE);
+            final var archive = new Package.Archive(format, packageZip);
+
+            final var custosRemove = archive.getEntry(REMOVE_FILE);
             final Set<String> removed;
             if (custosRemove != null) {
                 final var lines = new InputStreamReader(packageZip.getInputStream(custosRemove))
@@ -154,7 +156,7 @@ public class Main {
             final var entries = packageZip.entries().asIterator();
             while (entries.hasNext()) {
                 final var entry = entries.next();
-                final var name = entry.getName();
+                final var name = archive.getName(entry);
 
                 // Don't unpack reserved file names. They're not intended to actually be installed!
                 if (RESERVED_NAMES.contains(name)) continue;
@@ -182,7 +184,7 @@ public class Main {
                     continue;
                 }
 
-                final var entryPath = targetDirectory.resolve(entry.getName());
+                final var entryPath = targetDirectory.resolve(name);
                 if (entry.isDirectory()) Files.createDirectories(entryPath);
                 else {
                     Files.createDirectories(entryPath.getParent());
