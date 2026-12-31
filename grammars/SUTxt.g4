@@ -1,8 +1,8 @@
 grammar SUTxt;
 
-HEADER : '\n[' [a-z]* ']' ;
+HEADER : '[' [a-z]* ']' ;
 KEY : [a-z_.]+ ;
-VALUE : ':' ~[\n]* ;
+VALUE : ': ' ~[\n]* ;
 
 // Comments start with //, and may extend across multiple lines
 fragment WS_NO_NL : [ \t]+ ;
@@ -15,5 +15,6 @@ WS : [ \r\t\n]+ -> skip ;
 file : group* EOF ;
 
 // A group is a header, followed by properties, possibly preceded by comments
-group: COMMENT* HEADER property*;
+group: groupHeader property*;
+groupHeader : COMMENT* HEADER ;
 property: COMMENT* KEY VALUE;
