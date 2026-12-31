@@ -36,7 +36,7 @@ public class Main {
             try {
                 Files.createDirectory(serverPath);
             } catch (IOException e) {
-                IO.println("[WARN] Failed to create server directory!");
+                IO.println("[WARN] Failed to create install directory!");
                 throw new RuntimeException(e);
             }
         }
