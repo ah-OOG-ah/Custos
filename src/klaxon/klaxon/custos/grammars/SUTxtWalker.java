@@ -38,6 +38,7 @@ public class SUTxtWalker extends SUTxtBaseListener implements UCTBuilder {
                 .map(ParseTree::getText)
                 // Remove the leading "  // " sections
                 .map(s -> s.replaceAll("(?<=\\n|^)\\s*?// ?", ""))
+                .map(String::stripTrailing)
                 .map(Node.Comment::new)
                 .collect(Collectors.toCollection(ArrayList::new));
     }
