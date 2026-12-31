@@ -27,6 +27,7 @@ import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Collectors;
+import klaxon.klaxon.custos.cfg.Package.Format;
 
 public class Config {
     private static final Properties DEFAULTS = new Properties();
@@ -100,7 +101,7 @@ public class Config {
         this.base = new Package(
             "base",
             parseURL(props.getProperty(Keys.BASE_PACKAGE.value)),
-            props.getProperty(BASE_FORMAT.value),
+            Format.fromString(props.getProperty(BASE_FORMAT.value)),
             new Hash(requireNonNull(props.getProperty(BASE_HASH.value))));
 
         overlays.sort(naturalOrder());
@@ -152,7 +153,7 @@ public class Config {
             overlays.add(new Package(
                 key.substring(9),
                 parseURL(rawProps.getProperty(key)),
-                rawProps.getProperty(key + ".format"),
+                Format.fromString(rawProps.getProperty(key + ".format")),
                 new Hash(rawProps.getProperty(key + ".hash"))
             ));
         });
