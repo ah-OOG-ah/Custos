@@ -9,7 +9,7 @@ import org.antlr.v4.runtime.Lexer;
 
 public abstract class Grammar {
     /// Parse the given string, modify it with the mutation, and return the merged result.
-    public String  parseUCT(String base, String mutation) {
+    public String parseUCT(String base, String mutation) {
         var parser = getParser(new CommonTokenStream(getLexer(fromString(base))));
 
         // Second: walk the tree and turn it into a UCT
