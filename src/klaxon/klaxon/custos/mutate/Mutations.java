@@ -1,29 +1,30 @@
 package klaxon.klaxon.custos.mutate;
 
-import java.util.Arrays;
-import java.util.Map;
-import java.util.stream.Collectors;
+import static java.util.regex.Pattern.compile;
+
+import java.util.regex.Pattern;
 import klaxon.klaxon.custos.grammars.ForgeCfg;
 import klaxon.klaxon.custos.grammars.Grammar;
 import klaxon.klaxon.custos.grammars.SUTxt;
 
+/// Mutations are processed in order - the first to match the file wins.
 public enum Mutations {
-    FORGE(".cfg", new ForgeCfg()),
-    SUTXT(".txt", new SUTxt());
+    INSTANCE_CFG(compile("instance\\.cfg$"), null),
+    FORGE(compile("\\.cfg$"), new ForgeCfg()),
+    SUTXT(compile("\\.txt$"), new SUTxt());
 
-    private static final Map<String, Mutations> REVERSES = Arrays.stream(values())
-            .collect(Collectors.toMap(m -> m.suffix, m -> m));
-
-    final String suffix;
+    final Pattern pattern;
     public final Grammar grammar;
 
-    Mutations(String suffix, Grammar grammar) {
-        this.suffix = suffix;
+    Mutations(Pattern pattern, Grammar grammar) {
+        this.pattern = pattern;
         this.grammar = grammar;
     }
 
-    public static Mutations fromExtension(String filename) {
-        var extension = filename.substring(filename.lastIndexOf("."));
-        return REVERSES.get(extension);
+    public static Mutations fromFilename(String filename) {
+        for (var mut : values())
+            if (mut.pattern.matcher(filename).find())
+                return mut;
+        return null;
     }
 }

@@ -174,7 +174,7 @@ public class Main {
                         throw new IllegalArgumentException("Package attempted to include a file it mutates!");
 
                     // Check if we can apply the mutation
-                    var mutation = Mutations.fromExtension(nameSansCustos);
+                    var mutation = Mutations.fromFilename(nameSansCustos);
                     if (mutation == null) throw new UnsupportedOperationException("No mutation available for " + name);
 
                     var basePath = targetDirectory.resolve(nameSansCustos);
