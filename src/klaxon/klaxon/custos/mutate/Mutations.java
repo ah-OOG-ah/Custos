@@ -5,11 +5,12 @@ import static java.util.regex.Pattern.compile;
 import java.util.regex.Pattern;
 import klaxon.klaxon.custos.grammars.ForgeCfg;
 import klaxon.klaxon.custos.grammars.Grammar;
+import klaxon.klaxon.custos.grammars.InstanceCfg;
 import klaxon.klaxon.custos.grammars.SUTxt;
 
 /// Mutations are processed in order - the first to match the file wins.
 public enum Mutations {
-    INSTANCE_CFG(compile("instance\\.cfg$"), null),
+    INSTANCE_CFG(compile("instance\\.cfg$"), new InstanceCfg()),
     FORGE(compile("\\.cfg$"), new ForgeCfg()),
     SUTXT(compile("\\.txt$"), new SUTxt());
 
