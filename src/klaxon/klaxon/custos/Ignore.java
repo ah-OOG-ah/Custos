@@ -31,7 +31,7 @@ public class Ignore {
     }
 
     private record Simple(Path file) implements Pattern {
-        public boolean matches(Path file) { return this.file.equals(file); }
+        public boolean matches(Path file) { return file.startsWith(this.file); }
     }
 
     Ignore(List<Pattern> patterns) {
@@ -57,9 +57,9 @@ public class Ignore {
 
     /// @return true if this file is matched by the ignore file.
     public boolean ignored(Path path) {
-        for (var pattern : patterns) {
-            if (pattern.matches(path)) return true;
-        }
+        for (var pattern : patterns)
+            if (pattern.matches(path))
+                return true;
         return false;
     }
 }
