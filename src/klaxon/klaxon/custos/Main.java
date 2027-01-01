@@ -40,22 +40,22 @@ public class Main {
         }
 
         final var basePath = dlAndCheckPackage(config.base);
-        deleteUnignoredFiles(serverPath);
+        final var ignore = deleteUnignoredFiles(serverPath);
 
         IO.println("Installing base package...");
-        installPackage(basePath, serverPath, config.base.format());
+        installPackage(basePath, serverPath, config.base.format(), ignore);
 
         // Apply each overlay in order.
         for (var overlay : config.overlays) {
             IO.println("Applying overlay " + overlay.name());
             var path = dlAndCheckPackage(overlay);
-            installPackage(path, serverPath, overlay.format());
+            installPackage(path, serverPath, overlay.format(), ignore);
         }
 
         IO.println("Finished installation!");
     }
 
-    private static void deleteUnignoredFiles(Path serverPath) {
+    private static Ignore deleteUnignoredFiles(Path serverPath) {
         IO.println("Clearing old files...");
 
         final var ignore = new Ignore(Path.of(".custosignore"));
@@ -100,6 +100,8 @@ public class Main {
             IO.println("[FATAL] Failed to clean old files!");
             throw new RuntimeException(e);
         }
+
+        return ignore;
     }
 
     private static Path dlAndCheckPackage(Package package_) {
@@ -128,7 +130,7 @@ public class Main {
         return path;
     }
 
-    private static void installPackage(Path path, Path targetDirectory, Package.Format format) {
+    private static void installPackage(Path path, Path targetDirectory, Package.Format format, Ignore ignore) {
         try (final var packageZip = new ZipFile(path.toFile())) {
             final var archive = new Package.Archive(format, packageZip);
 
@@ -185,6 +187,9 @@ public class Main {
                 }
 
                 final var entryPath = targetDirectory.resolve(name);
+                // This is an overwrite; only proceed if the file is NOT ignored
+                if (ignore.ignored(Path.of(name))) continue;
+
                 if (entry.isDirectory()) Files.createDirectories(entryPath);
                 else {
                     Files.createDirectories(entryPath.getParent());
